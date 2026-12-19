@@ -315,7 +315,7 @@ function App() {
   }, []);
   useEffect(() => {
     const shortcuts = (e) => {
-      if (modal) return;
+      if (modal || document.querySelector(".debate-focus")) return;
       if (e.key === "Escape") close();
       if (e.key === "/" && !e.target.matches("input,textarea,select")) {
         e.preventDefault();

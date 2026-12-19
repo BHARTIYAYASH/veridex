@@ -1,0 +1,128 @@
+.debate-flow {
+  max-width: 900px;
+  margin-inline: auto;
+}
+.debate-flow .trunk,
+.debate-flow-node,
+.flow-prompt {
+  max-width: 660px;
+  margin-inline: auto;
+}
+.debate-flow-path {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.debate-flow-path > li > svg {
+  display: block;
+  color: var(--green);
+  width: 23px;
+  height: 23px;
+  margin: 4px auto;
+}
+.flow-fork {
+  text-align: center;
+}
+.flow-fork::before {
+  content: "";
+  display: block;
+  height: 16px;
+  border-left: 1px solid var(--green);
+  margin-left: 50%;
+}
+.flow-fork > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pine);
+  margin: 4px 0 10px;
+}
+.flow-fork > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 228px), 1fr));
+  gap: 9px;
+  max-height: 270px;
+  overflow-y: auto;
+  padding: 6px;
+}
+.flow-fork button {
+  min-width: 0;
+  display: block;
+  text-align: left;
+  padding: 11px 14px;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  color: var(--muted);
+}
+.flow-fork button:hover {
+  border-color: var(--green);
+}
+.flow-fork button[aria-pressed="true"] {
+  color: var(--pine);
+  border-color: var(--green);
+  box-shadow: inset 0 0 0 1px var(--green);
+  background: color-mix(in srgb, var(--lime) 25%, var(--paper));
+}
+.flow-fork strong {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+.flow-fork button span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.debate-flow-node {
+  padding: 14px clamp(14px, 2vw, 22px);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--green);
+  border-radius: 11px;
+  background: white;
+}
+.debate-flow-node[data-kind="Counterclaim"] {
+  border-left-color: var(--red);
+}
+.debate-flow-node[data-kind="Rebuttal"] {
+  border-left-color: var(--blue);
+}
+.debate-flow-node[data-kind="Fallacy"] {
+  border-left-color: #bf8b36;
+}
+.debate-flow-node p {
+  margin-top: 6px;
+  font: 500 18px/1.35 var(--serif);
+}
+.debate-flow-node .refs {
+  margin-top: 6px;
+}
+.debate-flow-node .refs button {
+  min-height: 30px;
+}
+.flow-prompt {
+  margin-top: 14px;
+  padding: 15px 18px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--lime) 25%, var(--paper));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.flow-prompt > div {
+  flex: 1 1 290px;
+}
+.flow-prompt b {
+  font-size: 12px;
+}
+.flow-prompt p {
+  font-size: 14px;
+  margin-top: 4px;
+}

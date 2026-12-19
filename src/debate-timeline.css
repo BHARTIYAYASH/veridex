@@ -1,0 +1,177 @@
+.speech-plan {
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+}
+.speech-duration,
+.speech-controls,
+.speech-passes,
+.speech-meta,
+.speech-track,
+.speech-ticks {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.speech-duration {
+  width: fit-content;
+  padding: 4px;
+  border-radius: 10px;
+  gap: 3px;
+  background: color-mix(in srgb, var(--line) 55%, transparent);
+}
+.speech-duration button {
+  font-size: 14px;
+  border-radius: 7px;
+  min-height: 36px;
+  padding: 0 15px;
+}
+.speech-duration button:is([aria-pressed="true"], :hover) {
+  background: var(--pine);
+  color: var(--paper);
+}
+.speech-passes {
+  margin-top: 12px;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.speech-passes select {
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.speech-controls {
+  justify-content: end;
+  flex-wrap: wrap;
+  margin: 16px 0 24px;
+}
+.speech-controls strong {
+  margin-right: auto;
+  font: 550 24px/1.2 var(--serif);
+  font-variant-numeric: tabular-nums;
+}
+.speech-track {
+  position: relative;
+  gap: 3px;
+  margin: 0 4px;
+}
+.speech-track span {
+  border-radius: 3px;
+  height: 14px;
+}
+.speech-track i {
+  position: absolute;
+  width: 7px;
+  height: 28px;
+  margin-left: -3.5px;
+  border-radius: 5px;
+  background: var(--pine);
+  border: 1px solid var(--paper);
+}
+.speech-ticks,
+.speech-meta {
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 13px;
+}
+.speech-ticks {
+  margin: 10px 0 20px;
+}
+.speech-notes {
+  margin: 0;
+  list-style: none;
+  padding: 0;
+}
+.speech-notes > li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 18px;
+}
+.speech-notes > li > div {
+  padding: 14px 18px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+}
+.speech-notes > li[aria-current="step"] > div {
+  background: color-mix(in srgb, var(--cue) 7%, var(--paper));
+  border-color: var(--cue);
+}
+.speech-time {
+  padding-top: 14px;
+  position: relative;
+  font-weight: 600;
+  font-size: 14px;
+}
+.speech-time::after,
+.speech-time::before {
+  content: "";
+  position: absolute;
+  top: 20px;
+  right: 0;
+  border-radius: 50%;
+  background: var(--cue);
+  width: 11px;
+  height: 11px;
+}
+.speech-notes li:not(:last-child) .speech-time::before {
+  background: var(--line);
+  right: 5px;
+  width: 1px;
+  border-radius: 0;
+  height: 100%;
+}
+.speech-meta b {
+  color: var(--pine);
+}
+.speech-notes p {
+  margin-top: 4px;
+  font: 480 20px/1.35 var(--serif);
+  letter-spacing: -0.015em;
+}
+.speech-notes small,
+.speech-empty {
+  color: var(--muted);
+  margin-top: 6px;
+  display: block;
+}
+.speech-notes button {
+  display: flex;
+  text-align: left;
+  color: var(--green);
+  font-size: 13px;
+  min-height: 34px;
+  margin-top: 4px;
+}
+.speech-notes button:hover {
+  text-decoration: underline;
+}
+.speech-notes button svg {
+  width: 15px;
+}
+@container (max-width: 380px) {
+  .speech-controls strong {
+    width: 100%;
+    font-size: 21px;
+  }
+  .speech-controls {
+    justify-content: start;
+  }
+  .speech-notes > li {
+    grid-template-columns: 49px minmax(0, 1fr);
+    gap: 4px;
+  }
+  .speech-time {
+    font-size: 12px;
+    padding-top: 17px;
+  }
+  .speech-notes > li > div {
+    padding-inline: 9px;
+  }
+  .speech-notes p {
+    font-size: 17px;
+  }
+  .speech-duration button {
+    padding-inline: 10px;
+  }
+}

@@ -8,6 +8,7 @@ import {
   History,
   BookOpen,
   GitFork,
+  Presentation,
   ArrowRight,
   Link2,
   Search,
@@ -15,10 +16,12 @@ import {
 import { outline, gaps } from "../shared/argument";
 import "./reasoning.css";
 import Research from "./Research";
+import Debate from "./Debate";
 
 const views = [
   ["Evidence", BookOpen],
   ["Argument map", GitFork],
+  ["Debate", Presentation],
   ["Research", Search],
   ["History", History],
 ];
@@ -48,6 +51,8 @@ export function Investigation({ claim, open, isExample, copy, children }) {
       />
       {view === "Research" ? null : view === "Evidence" ? (
         children
+      ) : view === "Debate" ? (
+        <Debate {...{ claim, open, isExample, copy }} />
       ) : view === "History" ? (
         <ReviewHistory {...{ claim, open, isExample }} />
       ) : (

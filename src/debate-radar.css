@@ -1,0 +1,98 @@
+.coverage-radar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: clamp(18px, 3vw, 42px);
+  align-items: start;
+}
+.coverage-radar figure {
+  margin: 0;
+  padding: 20px 0;
+  color: var(--paper);
+  background: var(--pine);
+  border-radius: 12px;
+}
+.coverage-radar figcaption {
+  max-width: 340px;
+  margin: 8px auto 0;
+  padding-inline: 18px;
+  text-align: center;
+  font-size: 13px;
+  opacity: 0.85;
+}
+.coverage-plot {
+  display: block;
+  margin: auto;
+  width: min(100%, 455px);
+  height: auto;
+  stroke: color-mix(in srgb, var(--paper) 30%, transparent);
+  fill: none;
+  stroke-width: 1;
+}
+.coverage-plot .coverage-shape,
+.coverage-plot .coverage-ray {
+  stroke: var(--lime);
+  stroke-width: 2.5;
+  fill: color-mix(in srgb, var(--lime) 22%, transparent);
+}
+.coverage-plot circle {
+  fill: var(--lime);
+  stroke: var(--pine);
+  stroke-width: 1.5;
+}
+.coverage-plot text {
+  text-anchor: middle;
+  fill: var(--paper);
+  stroke: none;
+  font-size: 15px;
+  font-weight: 550;
+}
+.coverage-plot .coverage-value {
+  fill: var(--lime);
+  font-variant-numeric: tabular-nums;
+}
+.coverage-key p {
+  color: var(--muted);
+  font-size: 14px;
+}
+.coverage-key > p {
+  margin-bottom: 12px;
+}
+.coverage-line {
+  display: grid;
+  grid-template-columns: 1fr auto 18px;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  list-style: none;
+}
+.coverage-line b {
+  font: 550 19px var(--serif);
+  font-variant-numeric: tabular-nums;
+}
+.coverage-key summary {
+  cursor: pointer;
+}
+.coverage-key summary::-webkit-details-marker {
+  display: none;
+}
+.coverage-key summary:hover,
+.coverage-key button {
+  color: var(--green);
+}
+.coverage-key details[open] summary svg {
+  transform: rotate(180deg);
+}
+.coverage-key ul {
+  margin: 0 0 16px;
+  padding-left: 20px;
+  font-size: 14px;
+}
+.coverage-key li + li {
+  margin-top: 9px;
+}
+.coverage-key button {
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
