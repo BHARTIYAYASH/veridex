@@ -42,3 +42,7 @@ Start with [the request walkthrough](ARCHITECTURE.md), then follow one click fro
 - [package.json](../package.json) defines scripts and dependencies. [package-lock.json](../package-lock.json) pins the dependency tree for npm ci.
 - [.env.example](../.env.example) documents optional configuration. [.gitignore](../.gitignore) keeps local data, binaries, installed dependencies, build output and private configuration out of version control.
 - [README.md](../README.md) covers installation and the demonstration. [CODE0.md](../CODE0.md) separates proposed extension activities from actual verification records.
+
+## Research
+
+[Research.jsx](../src/Research.jsx) renders search and fact checks. [review.js](../src/review.js) builds the check material and report. [documents.js](../src/documents.js) reads documents. [research.js](../server/research.js) queries the public providers. [inference.js](../server/inference.js) runs the two local models. [legacy.js](../server/legacy.js) starts a worker for legacy binary Word input.

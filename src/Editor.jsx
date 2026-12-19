@@ -18,7 +18,9 @@ export default function Editor({
   const details = mode === "Source details";
   const about = mode === "About this example";
   const destructive = mode === "Delete claim" || mode === "Remove source";
-  const evidence = mode === "Add evidence" || mode === "Edit source";
+  const evidence = ["Add evidence", "Edit source", "Save source"].includes(
+    mode,
+  );
   const edit = mode === "Edit claim";
 
   useEffect(() => {

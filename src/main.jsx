@@ -385,6 +385,7 @@ function App() {
           data,
           "Source updated",
         );
+      case "Save source":
       case "Add evidence":
         return save(path + "/sources", "POST", data, "Evidence added");
       case "Delete claim":

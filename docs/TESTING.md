@@ -36,3 +36,7 @@ Run `npm test` for the database cases and the isolated parser, outline and repor
 ## Additional automated checks
 
 The local browser boundary test checks host and origin rejection, security headers, malformed JSON, the default 16 KiB limit and object input. See SECURITY.md. Run npm run build and node smoke.mjs to exercise the React workflow in headless Microsoft Edge.
+
+## Research
+
+Run `npm run check:ai` for a local inference check. Run `node research-smoke.mjs` after building for live provider search, document extraction, analysis, saving and reload. See [the research guide](RESEARCH.md) for the optional DOC fixture and network requirements.

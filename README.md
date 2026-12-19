@@ -4,6 +4,16 @@ Veridex is a personal research workspace for checking a claim against multiple s
 
 ![Mapped objections and linked research](docs/arguments.png)
 
+## Research and fact-checking
+
+Open **Research → Find sources** to search Wikipedia, Crossref and Europe PMC together. Check the editable query before submitting it. **Check evidence** compares a short statement with saved notes, linked passages or web results. Open the publication to verify the match. A model suggestion is not a truth verdict.
+
+For document analysis, save a claim, choose **Argument map → Extract points**, and import a PDF, Word document, TXT or Markdown file. Review sentences, rank by relevance, select passages and analyze them before saving. The original file is not stored.
+
+No paid keys are needed. MiniLM and MobileBERT run on the local Node CPU. First use downloads model files. Run `npm run check:ai` to prepare them before a demo. The [research guide](docs/RESEARCH.md) covers privacy, limits, providers and tests.
+
+![Research workspace](docs/research.png)
+
 ## Try the argument map
 
 Open **Example library**, choose the urban tree study, and select **Argument map**. Point 1 cites a satellite study. Its counterclaim asks whether cooler surfaces mean cooler air. The rebuttal cites a separate street-level study. Select a citation to inspect its source. The open nighttime objection shows where the argument still needs work.
@@ -67,7 +77,7 @@ Invalid input returns 400, missing records 404 and duplicate sources 409. The se
 
 Run `npm test` for Node test runner and Supertest integration checks against an isolated MongoDB process. The tests require a local MongoDB binary download on first use even when the app uses an external database. Use the walkthrough above for a manual browser check. Try adding the same URL with a different fragment and confirm that the source count stays unchanged.
 
-This is a single-user local tool without authentication. Keep it on localhost. It loads the full collection and is intended for small investigations. Sources come from the library or the user and their contents are never automatically verified. Open a source and choose Edit source to correct it without losing citations. History preserves the last 20 prior conclusions per claim. It cannot reconstruct past source lists or restore deleted claims. Sentence suggestions use English punctuation and keyword cues. The app does not fetch URLs, parse PDF or Word files, or automatically verify a claim.
+This is a single-user local tool without authentication. Keep it on localhost. It loads the full collection and is intended for small investigations. Sources come from the library or the user and their contents are never automatically verified. Open a source and choose Edit source to correct it without losing citations. History preserves the last 20 prior conclusions per claim. It cannot reconstruct past source lists or restore deleted claims. English keyword cues and optional local AI can both misclassify sentences. The evidence check compares text rather than validating entire publications. Scanned PDFs require separate OCR.
 
 For the browser walkthrough, install Microsoft Edge, run `npm run build`, then `node smoke.mjs`. The script uses a disposable database.
 

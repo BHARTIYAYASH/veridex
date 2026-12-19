@@ -1,4 +1,7 @@
 import express from "express";
+import { readWord } from "./legacy.js";
+import { research } from "./research.js";
+import { analyze } from "./inference.js";
 import mongoose from "mongoose";
 import { examples } from "../src/catalog.js";
 import { Claim, copyExample } from "./claim.js";
@@ -26,8 +29,28 @@ app.use((req, res, next) => {
   }
   next();
 });
+app.post(
+  "/api/documents/word",
+  express.raw({ type: "application/msword", limit: "10mb" }),
+  async (req, res) => res.json({ text: await readWord(req.body) }),
+);
+app.post(
+  "/api/claims/rank",
+  express.json({ limit: "128kb" }),
+  async (req, res) =>
+    res.json(await analyze(req.body?.statement, req.body?.passages, true)),
+);
+app.post(
+  "/api/claims/analyze",
+  express.json({ limit: "128kb" }),
+  async (req, res) =>
+    res.json(await analyze(req.body?.statement, req.body?.passages)),
+);
 app.post("/api/claims/:id/points", express.json({ limit: "128kb" }));
 app.use(express.json({ limit: "16kb" }));
+app.post("/api/claims/research", async (req, res) =>
+  res.json(await research(req.body?.query)),
+);
 app.get("/api/claims", async (req, res) =>
   res.json(await Claim.find().sort({ updatedAt: -1 })),
 );

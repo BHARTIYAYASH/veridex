@@ -1,12 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
-import {
-  extract,
-  passageLimit,
-  selectedPoints,
-  selectionLimit,
-} from "./extract";
+import { extract, selectedPoints, selectionLimit } from "./extract";
 import "./editor.css";
+import { readDocument } from "./documents";
+import { api } from "./model";
 import "./passage.css";
 
 export default function Passage({ claim, close, create, error, busy }) {
@@ -16,6 +13,8 @@ export default function Passage({ claim, close, create, error, busy }) {
   const [rows, setRows] = useState(null);
   const [issue, setIssue] = useState("");
   const [reading, setReading] = useState(false);
+  const [sections, setSections] = useState([]);
+  const [section, setSection] = useState(0);
   const points = selectedPoints(rows ?? [], source);
   const invalid = points.some((p) => !p.text || p.text.length > 500);
 
@@ -33,20 +32,71 @@ export default function Passage({ claim, close, create, error, busy }) {
     setReading(true);
     setIssue("");
     try {
-      if (!/\.(txt|md)$/i.test(file.name) || file.size > passageLimit * 4)
-        throw new Error("Choose a .txt or .md file under 128 KB.");
-      const value = new TextDecoder("utf-8", { fatal: true }).decode(
-        await file.arrayBuffer(),
-      );
-      if (value.length > passageLimit || value.includes("\u0000"))
-        throw new Error("Use plain text up to 32,000 characters.");
-      setText(value);
+      const parts = await readDocument(file);
+      setSections(parts);
+      setSection(0);
+      setText(parts[0]);
     } catch (err) {
       setIssue(
         err instanceof TypeError
-          ? "Save the file as UTF-8 and try again."
+          ? "Could not read this file. Check the file type or save as UTF-8 text."
           : err.message,
       );
+    } finally {
+      setReading(false);
+    }
+  }
+  async function rank() {
+    setReading(true);
+    setIssue("");
+    try {
+      const { relevance } = await api("/rank", "POST", {
+        statement: claim.title,
+        passages: rows.map((r) => r.excerpt),
+      });
+      const order = relevance
+        .map((_, index) => index)
+        .sort((a, b) => relevance[b] - relevance[a]);
+      setRows(rows.map((r, i) => ({ ...r, rank: order.indexOf(i) + 1 })));
+      dialog.current.querySelector(".passage-list").scrollTop = 0;
+    } catch (err) {
+      setIssue(err.message);
+    } finally {
+      setReading(false);
+    }
+  }
+  async function classify() {
+    setReading(true);
+    setIssue("");
+    try {
+      const { results } = await api("/analyze", "POST", {
+        statement: claim.title,
+        passages: points.map((p) => p.excerpt),
+      });
+      let i = 0;
+      setRows(
+        rows.map((row) => {
+          if (!row.selected) return row;
+          const result = results[i++];
+          return {
+            ...row,
+            kind:
+              result.stance === "Supports"
+                ? "Support"
+                : result.stance === "Challenges"
+                  ? "Counterclaim"
+                  : row.kind,
+            reason:
+              "Local AI · " +
+              result.stance +
+              " relative to the thesis. " +
+              (result.stance === "Unclear" ? "Role unchanged. " : "") +
+              "Check the wording before saving.",
+          };
+        }),
+      );
+    } catch (err) {
+      setIssue(err.message);
     } finally {
       setReading(false);
     }
@@ -115,6 +165,26 @@ export default function Passage({ claim, close, create, error, busy }) {
         </label>
         {!rows ? (
           <>
+            {sections.length > 1 && (
+              <label>
+                Section · switching replaces the text below
+                <select
+                  value={section}
+                  onChange={(e) => {
+                    const index = Number(e.target.value);
+                    setSection(index);
+                    setText(sections[index]);
+                    setIssue("");
+                  }}
+                >
+                  {sections.map((part, i) => (
+                    <option key={i} value={i}>
+                      {i + 1} of {sections.length} · {part.slice(0, 40)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label>
               Passage
               <textarea
@@ -135,10 +205,11 @@ export default function Passage({ claim, close, create, error, busy }) {
             </p>
             {!text && (
               <label>
-                Import UTF-8 text or Markdown
+                Import PDF, Word, TXT or Markdown · up to 10 MB
                 <input
                   type="file"
-                  accept=".txt,.md"
+                  aria-label="Import document"
+                  accept=".txt,.md,.docx,.doc,.pdf"
                   disabled={reading}
                   onChange={importFile}
                 />
@@ -152,63 +223,98 @@ export default function Passage({ claim, close, create, error, busy }) {
               suggest a role for each point. Check the reasoning and revise as
               needed.
             </p>
-            <div className="passage-list">
-              {rows.map((row, i) => (
-                <div className="passage-row" key={i}>
-                  <label className="passage-choice">
-                    <input
-                      type="checkbox"
-                      checked={row.selected}
-                      aria-label={`Select sentence ${i + 1}`}
-                      disabled={
-                        busy ||
-                        (!row.selected && points.length >= selectionLimit)
-                      }
-                      onChange={(e) =>
-                        update(i, { selected: e.target.checked })
-                      }
-                    />
-                    <span>{row.excerpt}</span>
-                  </label>
-                  <p>{row.reason}</p>
-                  {row.selected && (
-                    <>
-                      <label>
-                        Kind {i + 1}
-                        <select
-                          aria-label={`Kind ${i + 1}`}
-                          value={row.kind}
-                          disabled={busy}
-                          onChange={(e) => update(i, { kind: e.target.value })}
-                        >
-                          {["Support", "Counterclaim", "Fallacy"].map((k) => (
-                            <option key={k}>{k}</option>
-                          ))}
-                        </select>
-                      </label>
-                      <label>
-                        Point {i + 1}
-                        <textarea
-                          rows={2}
-                          aria-label={`Point ${i + 1}`}
-                          value={row.text}
-                          disabled={busy}
-                          onChange={(e) => update(i, { text: e.target.value })}
-                        />
-                      </label>
-                      {(!row.text.trim() || row.text.trim().length > 500) && (
-                        <p role="alert">
-                          Write a point of 1 to 500 characters. The full excerpt
-                          stays attached.
-                        </p>
-                      )}
-                    </>
-                  )}
-                </div>
-              ))}
+            <div className="ai-options">
+              <button
+                type="button"
+                className="secondary"
+                disabled={busy || reading}
+                onClick={rank}
+              >
+                Rank by relevance
+              </button>
+              <button
+                type="button"
+                className="secondary"
+                disabled={busy || reading || !points.length}
+                onClick={classify}
+              >
+                {reading
+                  ? "Analyzing locally…"
+                  : "Analyze selected with local AI"}
+              </button>
+            </div>
+            <p>
+              Ranking finds related sentences. Analysis suggests support or
+              contradiction for selected text. First use downloads local models.
+            </p>
+            <div className="passage-list" inert={reading ? true : undefined}>
+              {rows
+                .map((row, i) => ({ row, i }))
+                .sort((a, b) => (a.row.rank ?? a.i) - (b.row.rank ?? b.i))
+                .map(({ row, i }) => (
+                  <div className="passage-row" key={i}>
+                    <label className="passage-choice">
+                      <input
+                        type="checkbox"
+                        checked={row.selected}
+                        aria-label={`Select sentence ${i + 1}`}
+                        disabled={
+                          busy ||
+                          (!row.selected && points.length >= selectionLimit)
+                        }
+                        onChange={(e) =>
+                          update(i, { selected: e.target.checked })
+                        }
+                      />
+                      <span>
+                        {row.rank && <b>#{row.rank} · </b>}
+                        {row.excerpt}
+                      </span>
+                    </label>
+                    <p>{row.reason}</p>
+                    {row.selected && (
+                      <>
+                        <label>
+                          Kind {i + 1}
+                          <select
+                            aria-label={`Kind ${i + 1}`}
+                            value={row.kind}
+                            disabled={busy}
+                            onChange={(e) =>
+                              update(i, { kind: e.target.value })
+                            }
+                          >
+                            {["Support", "Counterclaim", "Fallacy"].map((k) => (
+                              <option key={k}>{k}</option>
+                            ))}
+                          </select>
+                        </label>
+                        <label>
+                          Point {i + 1}
+                          <textarea
+                            rows={2}
+                            aria-label={`Point ${i + 1}`}
+                            value={row.text}
+                            disabled={busy}
+                            onChange={(e) =>
+                              update(i, { text: e.target.value })
+                            }
+                          />
+                        </label>
+                        {(!row.text.trim() || row.text.trim().length > 500) && (
+                          <p role="alert">
+                            Write a point of 1 to 500 characters. The full
+                            excerpt stays attached.
+                          </p>
+                        )}
+                      </>
+                    )}
+                  </div>
+                ))}
             </div>
           </>
         )}
+        {reading && !rows && <p role="status">Reading document locally…</p>}
         {(issue || error) && <p role="alert">{issue || error}</p>}
         <div className="editor-foot">
           {rows && <span aria-live="polite">{points.length} selected</span>}
@@ -216,7 +322,7 @@ export default function Passage({ claim, close, create, error, busy }) {
             <button
               type="button"
               className="secondary"
-              disabled={busy}
+              disabled={busy || reading}
               onClick={() => {
                 if (
                   !rows.some((r) => r.selected || r.text !== r.excerpt) ||

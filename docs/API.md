@@ -1,6 +1,6 @@
 # Veridex HTTP API
 
-Use `http://127.0.0.1:4178/api/claims` as the base URL. Send JSON with `Content-Type: application/json` and a default maximum body size of 16 KiB (128 KiB for POST points). The workspace is local and has no authentication.
+Use `http://127.0.0.1:4178/api/claims` as the base URL. Send JSON with `Content-Type: application/json` and a default maximum body size of 16 KiB (128 KiB for point batches and model requests). The workspace is local and has no authentication.
 
 | Method | Relative path | Request | Success |
 | --- | --- | --- | --- |
@@ -44,6 +44,17 @@ A minimal batch looks like this.
 A point takes 1–500 characters of text and an optional passage of up to 1,000 characters. Valid kinds are Support, Counterclaim, Rebuttal and Fallacy. Only existing points in this claim can be parents. A Rebuttal must answer a Counterclaim directly. Source IDs must be unique and belong to the same claim. A bad item rejects the batch with 400. Use the returned point IDs in a subsequent request for replies. Trying to create a cycle or delete a parent with replies returns 409. Unlinking a source detaches it without erasing passages.
 
 The response includes points and history arrays. Each history entry stores the previous conclusion, its title, change reason and archival timestamp. Veridex keeps the latest 20 in newest-first order. Replacing a conclusion or changing the investigation archives any active review. Using a prior conclusion as a draft writes nothing until the user saves.
+
+## Research routes
+
+| Method | Full path | Body | Result |
+| --- | --- | --- | --- |
+| POST | /api/claims/research | JSON with query, 2–180 characters | Results and provider warnings. All providers down yields 503. |
+| POST | /api/claims/rank | JSON with statement and passages | Relevance in input order. Up to 200 sentences and 32,000 characters total. |
+| POST | /api/claims/analyze | JSON with statement and passages | Model, stance, score, label and relevance. Up to 20 passages. |
+| POST | /api/documents/word | Raw application/msword bytes up to 10 MiB | JSON with text. Unsupported documents return 400 or 422. |
+
+Model requests accept a statement up to 180 characters and passages up to 1,000 characters each. Busy inference returns 429. Model setup failure returns 503. The endpoints do not persist research. See [interpretation and privacy](RESEARCH.md).
 
 ## Local API guard
 

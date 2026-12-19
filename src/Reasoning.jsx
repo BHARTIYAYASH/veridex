@@ -10,13 +10,16 @@ import {
   GitFork,
   ArrowRight,
   Link2,
+  Search,
 } from "lucide-react";
 import { outline, gaps } from "../shared/argument";
 import "./reasoning.css";
+import Research from "./Research";
 
 const views = [
   ["Evidence", BookOpen],
   ["Argument map", GitFork],
+  ["Research", Search],
   ["History", History],
 ];
 export function Investigation({ claim, open, isExample, copy, children }) {
@@ -38,7 +41,12 @@ export function Investigation({ claim, open, isExample, copy, children }) {
           </button>
         ))}
       </nav>
-      {view === "Evidence" ? (
+      <Research
+        active={view === "Research"}
+        key={claim.title}
+        {...{ claim, open, isExample, copy }}
+      />
+      {view === "Research" ? null : view === "Evidence" ? (
         children
       ) : view === "History" ? (
         <ReviewHistory {...{ claim, open, isExample }} />

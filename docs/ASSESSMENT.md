@@ -29,7 +29,7 @@ Open the urban trees example. Save a copy. Under Argument map, follow the surfac
 
 ## Limits of the comparison with Argument Cartographer
 
-Veridex provides a thesis, typed supporting and opposing points, nested replies, fallacy flags, original passages, linked evidence, two map purposes and a compact outline. The evidence map groups citations by stance. The argument map shows what responds to what. URL fields store references. Text and Markdown are processed locally. Veridex does not scrape websites, search the web, run Ollama, parse PDFs or Word files, or independently establish truth.
+Veridex provides a thesis, typed supporting and opposing points, nested replies, fallacy flags, original passages, linked evidence, two map purposes and a compact outline. The evidence map groups citations by stance. The argument map shows what responds to what. URL fields store references. PDF, Word, text and Markdown extraction runs locally. Research queries three public APIs. MiniLM ranks passages and MobileBERT suggests their relationship to a statement. Veridex does not scrape arbitrary websites or independently establish truth. See the [research workflow](RESEARCH.md).
 
 ## Remaining submission work
 

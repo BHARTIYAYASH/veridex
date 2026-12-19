@@ -10,7 +10,7 @@ If the initial GET returns an empty list, React shows the read-only catalog in `
 
 1. React loads the workspace with GET /api/claims. The database sorts records by most recently updated. Search, status filtering and counts run in the browser.
 2. On a saved claim, choose Add evidence. The editor collects a title, URL, relationship and optional note. The browser serializes the form to JSON and sends POST /api/claims/:id/sources.
-3. Express accepts 16 KiB of JSON by default and 128 KiB for batch point creation. Middleware validates the identifier, loads the claim and makes it available to the route. Bad identifiers return 400 and absent claims return 404.
+3. Express accepts 16 KiB of JSON by default and 128 KiB for point batches and local model requests. The binary Word endpoint allows 10 MiB. Middleware validates the identifier, loads the claim and makes it available to the route. Bad identifiers return 400 and absent claims return 404.
 4. The route checks required text, parses a web URL, rejects embedded credentials and removes the fragment. It compares the normalized link against this claim’s existing evidence. A repeated link returns 409. Query strings remain significant, so tracking parameters can produce apparent duplicates.
 5. The route appends an embedded source and clears the conclusion. Mongoose validates lengths and permitted categories before saving. MongoDB applies the document write atomically, so readers see the evidence and review state change together.
 6. Express returns the updated claim with 201. React incorporates the server response and recalculates status. On failure the UI shows a message. Reloading fetches the stored version again.
@@ -33,7 +33,13 @@ Points are embedded in the claim as a flat list. A parent ID represents a reply.
 
 The outline traverses this list in parent-first order and assigns display numbers. Numbers can change after edits. Persisted IDs stay stable. The tree, review checks and report use the same traversal. A counterclaim counts as answered only when it has a direct rebuttal. This records the presence of a response, not its quality. A user must confirm possible fallacies.
 
-The browser uses sentence segmentation and small English keyword rules. This avoids API keys and sending raw files to a model. It misses implicit objections and can suggest wrong labels, so the user selects and edits each point before saving.
+The browser uses sentence segmentation and small English keyword rules for the initial preview. This avoids API keys and sending raw files to a model. It misses implicit objections and can suggest wrong labels, so the user selects and edits each point before saving.
+
+## Research boundary
+
+The React Research tab retains the search while switching views and discards stale saved-evidence results after a claim revision. The Express server queries three fixed public endpoints only on request. Failed providers do not erase successful responses. Only explicitly saved results enter MongoDB.
+
+The Node process caches a MiniLM encoder and a MobileBERT classifier. One analysis runs at a time to bound CPU use. Ranking and stance are separate operations. Long or uncertain pairs can remain unclear. PDF and DOCX extraction runs in the browser. DOC parsing uses an isolated Node worker with a timeout. See [research details](RESEARCH.md).
 
 ## Decisions and alternatives
 
