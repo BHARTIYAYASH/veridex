@@ -1,0 +1,108 @@
+import { after, before, beforeEach, test } from "node:test";
+import assert from "node:assert/strict";
+import request from "supertest";
+import { app, Claim } from "../server/app.js";
+import { connect } from "../server/db.js";
+
+const api = request(app);
+const root = "/api/claims";
+const source = {
+  title: "Study",
+  url: "https://example.org/report#section",
+  kind: "Supports",
+  note: "Study notes",
+};
+let close, path;
+
+before(async () => {
+  close = await connect(true);
+});
+after(async () => {
+  await close?.();
+});
+beforeEach(async () => {
+  await Claim.deleteMany({});
+  const { body } = await api
+    .post(root)
+    .send({ title: "  First claim  " })
+    .expect(201);
+  assert.equal(body.title, "First claim");
+  path = root + "/" + body._id;
+});
+
+test("edits persist and deleting a claim removes its embedded evidence", async () => {
+  await api.patch(path).send({ title: "Updated" }).expect(200);
+  await api
+    .post(path + "/sources")
+    .send(source)
+    .expect(201);
+  const { body } = await api.get(root).expect(200);
+  assert.equal(body[0].title, "Updated");
+  assert.equal(body[0].sources[0].note, source.note);
+  await api.delete(path).expect(204);
+  assert.equal(await Claim.countDocuments(), 0);
+  await api.delete(path).expect(404);
+});
+
+test("review needs evidence and changes to evidence reopen review", async () => {
+  const review = { conclusion: "Limited support" };
+  await api.patch(path).send(review).expect(400);
+  await api
+    .post(path + "/sources")
+    .send(source)
+    .expect(201);
+  const reviewed = await api.patch(path).send(review).expect(200);
+  assert.equal(reviewed.body.conclusion, review.conclusion);
+  const { body } = await api
+    .post(path + "/sources")
+    .send({ ...source, url: "https://example.org/other", kind: "Challenges" })
+    .expect(201);
+  assert.equal(body.conclusion, "");
+  await api.patch(path).send(review).expect(200);
+  const remove = path + "/sources/" + body.sources[0]._id;
+  const removed = await api.delete(remove).expect(200);
+  assert.equal(removed.body.conclusion, "");
+  assert.equal(removed.body.sources.length, 1);
+  await api.delete(remove).expect(404);
+});
+
+test("canonical source URLs are unique per claim", async () => {
+  const { body } = await api
+    .post(path + "/sources")
+    .send(source)
+    .expect(201);
+  assert.equal(body.sources[0].url, "https://example.org/report");
+  await api
+    .post(path + "/sources")
+    .send({ ...source, url: "https://EXAMPLE.org/report#other" })
+    .expect(409);
+  const other = await api.post(root).send({ title: "Another" }).expect(201);
+  await api
+    .post(root + "/" + other.body._id + "/sources")
+    .send(source)
+    .expect(201);
+});
+
+test("invalid claims and sources do not alter stored data", async () => {
+  for (const title of [" ", "a".repeat(181), 42]) {
+    await api.post(root).send({ title }).expect(400);
+  }
+  await api
+    .patch(root + "/invalid")
+    .send({ title: "New" })
+    .expect(400);
+  for (const invalid of [
+    { url: "file:///report" },
+    { url: "bad" },
+    { url: "https://user@example.org" },
+    { kind: "Unknown" },
+  ]) {
+    const { body } = await api
+      .post(path + "/sources")
+      .send({ ...source, ...invalid })
+      .expect(400);
+    assert.ok(body.message);
+  }
+  assert.equal(await Claim.countDocuments(), 1);
+  assert.equal((await Claim.findOne()).sources.length, 0);
+});
