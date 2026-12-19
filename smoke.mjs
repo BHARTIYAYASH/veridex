@@ -1,5 +1,5 @@
 import { chromium, expect } from "@playwright/test";
-import { mkdir, access } from "node:fs/promises";
+import { access } from "node:fs/promises";
 import { once } from "node:events";
 import { app } from "./server/app.js";
 import { connect } from "./server/db.js";
@@ -22,7 +22,7 @@ try {
     await expect(p.getByRole("dialog")).toHaveCount(0);
   };
   await p.goto("http://127.0.0.1:" + server.address().port);
-  await mkdir("docs", { recursive: true });
+  const capture = process.argv.includes("--capture");
   const shot = async (name) => {
     await p.evaluate(() => document.fonts.ready);
     expect(
@@ -30,6 +30,7 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+    if (!capture) return;
     await p.screenshot({
       path: "docs/" + name + ".png",
       animations: "disabled",

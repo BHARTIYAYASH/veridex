@@ -21,7 +21,7 @@ The API suite does not establish browser accessibility, behavior under load, or 
 
 ## Argument and review checks
 
-Run `npm test` for the database cases and the isolated parser, outline and report tests. Run `npm run build` then `node smoke.mjs` for the browser workflow. A successful run regenerates the screenshots under docs.
+Run `npm test` for the database cases and the isolated parser, outline and report tests. Run `npm run build` then `node smoke.mjs` for the browser workflow. By default, both browser scripts leave the tracked screenshots unchanged. To refresh the core screenshots, run `node smoke.mjs --capture`. Run `node research-smoke.mjs --capture` for the live research screenshot. Review the image changes before committing.
 
 | Regression | Expected result |
 | --- | --- |

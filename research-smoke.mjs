@@ -93,7 +93,9 @@ try {
   await click("Check evidence");
   await page.locator(".finding").waitFor();
   console.log("Web check", await page.locator(".finding").innerText());
-  await page.screenshot({ path: "docs/research.png", animations: "disabled" });
+  if (process.argv.includes("--capture")) {
+    await page.screenshot({ path: "docs/research.png", animations: "disabled" });
+  }
   await page.setViewportSize({ width: 390, height: 844 });
   expect(
     await page.evaluate(
