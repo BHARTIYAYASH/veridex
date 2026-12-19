@@ -15,7 +15,7 @@ npm run dev
 
 Open [the workspace](http://127.0.0.1:4178). The dev command builds the React client and starts Express. Restart it after editing the client. Alternatively run `npm run build` then `npm start`. Stop with Ctrl+C.
 
-No account or API keys are needed. By default the first launch downloads MongoDB 7.0.14 into `.cache/` and starts a local MongoDB process with persistent WiredTiger data in `.data/`. Allow network access for the download. To use an existing MongoDB instead, copy `.env.example` to `.env`, uncomment `MONGODB_URI` and set a connection string including the database name. Set `PORT` to change the HTTP port. Keep credentials out of Git.
+No account or API keys are needed. By default the first launch downloads MongoDB 7.0.30 into `.cache/` and starts a local MongoDB process with persistent WiredTiger data in `.data/`. Allow network access for the download. To use an existing MongoDB instead, copy `.env.example` to `.env`, uncomment `MONGODB_URI` and set a connection string including the database name. Set `PORT` to change the HTTP port. Keep credentials out of Git.
 
 ## Walkthrough
 
@@ -51,3 +51,13 @@ This is a single-user local tool without authentication. Keep it on localhost. I
 Codex assisted with the initial implementation, tests and documentation. [Code0 activity log and prompts](CODE0.md) track the separate extension work. Code0 activities are pending independent verification and documentation.
 
 For a browser check, install Microsoft Edge, run npm run build and then node smoke.mjs. This uses a disposable database and regenerates docs/demo.png.
+
+
+## Documentation index
+
+Start with the [project planner](docs/PLAN.md). It connects the guides to the files and lists the checks for each stage.
+
+- [Installation and troubleshooting](docs/RUNBOOK.md) and [demo and interview questions](docs/DEMO.md)
+- [Architecture and trade-offs](docs/ARCHITECTURE.md) and [file and function map](docs/FILES.md)
+- [API reference](docs/API.md) and [testing guide](docs/TESTING.md)
+- [Security review](docs/SECURITY.md) and [submission checklist](docs/SUBMISSION.md)

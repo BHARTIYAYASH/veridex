@@ -1,0 +1,32 @@
+# Veridex on Windows
+
+Use PowerShell, Node.js 24 and the folder containing package.json. Substitute your clone location if needed.
+
+```powershell
+Set-Location D:\Veridex
+node --version
+npm.cmd ci
+npm.cmd run dev
+```
+
+Wait for the server URL, then open [Veridex](http://127.0.0.1:4178). Keep the terminal open. The first launch downloads MongoDB 7.0.30 to `.cache`. WiredTiger stores local data in `.data`. Keep that directory private and intact.
+
+Press **Ctrl+C** in the server terminal and wait for the prompt before restarting. Use `npm.cmd start` for the existing build. After editing React, stop the server and run `npm.cmd run dev` to rebuild. Repeat `npm.cmd ci` after lockfile changes.
+
+## Verify a build
+
+```powershell
+npm.cmd run build
+npm.cmd test
+node smoke.mjs
+```
+
+The browser test requires Microsoft Edge and replaces `docs/demo.png` using fictional test data. Tests use temporary MongoDB instances.
+
+## Troubleshooting
+
+- **Port busy** — Check whether Veridex is already running. Stop the first instance before starting another. If another program needs that port, set `$env:PORT='4180'` before startup and use the printed URL.
+- **Database locked** — Avoid two instances using the same data folder. Stop the earlier instance cleanly. Keep the database files.
+- **Download blocked** — Check connectivity to fastdl.mongodb.org. For the application, you can instead copy `.env.example` to `.env` if absent and set `MONGODB_URI` to your own running MongoDB database. Tests still require the local binary.
+- **Missing page** — Run the build from the repository root. While running, check `Invoke-RestMethod http://127.0.0.1:4178/api/claims`. An empty collection is normal on first use.
+

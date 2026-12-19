@@ -1,0 +1,20 @@
+# Veridex project planner
+
+Start in [README](../README.md). Follow this sequence when inheriting the project.
+
+| Step | Files to open | Completion check |
+|---|---|---|
+| 1. Understand the problem | [Demo](DEMO.md) | Explain why a count cannot determine truth |
+| 2. Start locally | [Runbook](RUNBOOK.md), package.json, .env.example | Open the app at 127.0.0.1 and see the claim list |
+| 3. Trace one request | [Architecture](ARCHITECTURE.md), [File map](FILES.md) | Point to the submit handler, router, schema and re-render |
+| 4. Exercise the contract | [API](API.md) | Create, review and remove a fictional claim |
+| 5. Verify changes | [Tests](TESTING.md), [Security](SECURITY.md) | Build, run API tests and browser workflow, inspect audit |
+| 6. Use the required extension | [Code0 tasks](../CODE0.md) | Personally verify 3–5 activities and record actual results |
+| 7. Submit | [Release checklist](SUBMISSION.md) | Reproduce in clean copy and confirm public links |
+
+## Scope decisions
+
+The first release solves one problem for one researcher. A claim has a title, evidence and a human conclusion. There is no automatic truth score. Status follows saved data. Changes can erase the current conclusion. Copy any important reasoning elsewhere before editing.
+
+Keep the first release local. Prioritize preserving earlier decisions in a revision history if the workflow grows. For shared use, design accounts and per-record access checks before hosting. For large collections, move search and paging to the API before adding more dashboard statistics. Each change needs its own test for unauthorized access, history retention or page consistency as appropriate.
+

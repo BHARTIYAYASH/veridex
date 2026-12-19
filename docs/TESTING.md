@@ -1,0 +1,22 @@
+# Verification guide
+
+Run `npm ci` and `npm test` from the repository root. The Node test runner uses Supertest against Express and a temporary MongoDB instance. The first run may need network access to download MongoDB. The tests use an isolated database and clear its claims between cases.
+
+| Workflow | Verification | Expected result |
+| --- | --- | --- |
+| Claim lifecycle | Automated API | Trim title, edit, list, delete, retry deletion. The database is empty and the retry returns 404. |
+| Review | Automated API | Reject conclusions without evidence. Adding or removing a source clears a prior conclusion. |
+| Duplicate sources | Automated API | Host case and fragment differences yield 409 within one claim. Another claim can reuse the URL. |
+| Validation | Automated API | Bad IDs, invalid titles, disallowed URLs and unknown evidence kinds return 400 without altering stored data. |
+| Dashboard | Manual | Create two claims, add evidence to one and review it. Search and filter by status, then clear filters and check counts. |
+| Evidence map | Manual | Add one source per kind. Switch views and compare titles and links. |
+| Persistence | Manual | Restart the app and reload the page. Saved claims and sources should remain. |
+
+For manual checks run `npm run dev`, open the URL printed by the server and use disposable claims. Delete them afterward. Record observed results separately.
+
+The API suite does not establish browser accessibility, behavior under load, or persistence across production restarts. URLs are checked for syntax only. A source's credibility is up to the reviewer.
+
+
+## Additional automated checks
+
+The fifth API test checks host and origin rejection, security headers, malformed JSON, the 16 KiB limit and object input. See SECURITY.md. Run npm run build and node smoke.mjs to exercise the React workflow in headless Microsoft Edge. This regenerates the demonstration screenshot from fictional records.
