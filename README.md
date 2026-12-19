@@ -6,7 +6,7 @@ A study finds that tree-covered streets have cooler surfaces. Does that mean ped
 
 The name combines **verification** and **index**. Each point has a place in the argument and a path back to its sources.
 
-[Run locally](#run-locally) · [Try the example](#try-the-example) · [Architecture](#architecture) · [Tests](#testing-and-debugging) · [AI development experience](#ai-development-experience)
+[Run locally](#run-locally) · [Try the example](#try-the-example) · [Debate views](#prepare-for-a-debate) · [Architecture](#architecture) · [Tests](#testing-and-debugging) · [AI development experience](#ai-development-experience)
 
 ![Veridex showing a claim about urban trees, its counterclaim, a rebuttal and the points that need review](docs/arguments.png)
 
@@ -43,6 +43,23 @@ An empty database opens the read-only **Example library**. Select **Urban trees 
 To investigate your own material, choose **New claim → Argument map → Extract points**. Paste text or import PDF, DOCX, DOC, TXT or Markdown. Rank sentences by relevance, select passages and review the suggested roles before saving. Veridex preserves the selected excerpts alongside your interpretation.
 
 [Two-minute demo](docs/DEMO.md) · [Document and research guide](docs/RESEARCH.md)
+
+## Prepare for a debate
+
+Open **Debate** on a saved claim or example. Each view uses the same points and citations. Click a view name below to preview it.
+
+| View | What to try with the urban trees example |
+| --- | --- |
+| [Flowchart](docs/debate-flowchart.png) | Follow the daytime cooling argument to its rebuttal. Switch branches to see why the nighttime objection needs a separate answer. |
+| [Clashes](docs/debate-clashes.png) | Select **Unanswered only**. On a saved copy, draft a rebuttal or narrow your original claim. |
+| [Matrix](docs/debate-matrix.png) | Select column 2 to identify the source about nighttime heat. Open a check mark to inspect the linked evidence. |
+| [Radar](docs/debate-radar.png) | Expand **Replies** to find the objection without a direct rebuttal. Each percentage measures coverage. Even a complete case can be wrong. |
+| [Timeline](docs/debate-timeline.png) | Choose 3, 5 or 8 minutes. Start the timer to rehearse the opening, each argument and the closing. |
+| [Cue cards](docs/debate-cue-cards.png) | Enter **Focus mode** and use the arrow keys or Back and Next. Open citations as needed. Press Escape to close a dialog or leave focus mode. |
+
+![Coverage radar showing four of five points cited and one of two objections answered](docs/debate-radar.png)
+
+The timeline reserves 15% each for opening and closing, then divides the remaining time evenly among the points. Long outlines split into rehearsal passes. Until you add points, the timeline and cards can use saved sources. Changing views resets the rehearsal timer and card position. Edits to the case persist.
 
 ## Architecture
 

@@ -13,6 +13,8 @@ Start with [the request walkthrough](ARCHITECTURE.md), then follow one click fro
 - [src/Landscape.jsx](../src/Landscape.jsx) renders the decorative illustration. [src/style.css](../src/style.css) styles the workspace, with [src/map.css](../src/map.css) handling map layout and motion.
 
 - [Reasoning.jsx](../src/Reasoning.jsx) renders the argument tree, checks and review history. [PointDialog.jsx](../src/PointDialog.jsx) collects responses and citations.
+- [Debate.jsx](../src/Debate.jsx) switches between views, pairs objections and rebuttals, builds the citation matrix and handles cue cards. [DebateFlow.jsx](../src/DebateFlow.jsx) follows one path through the outline. [DebateTimeline.jsx](../src/DebateTimeline.jsx) allocates speaking time and runs the timer.
+- [DebateRadar.jsx](../src/DebateRadar.jsx) draws coverage metrics from [radar.js](../src/radar.js). [Radar tests](../tests/radar.test.js) cover missing denominators, repeated citations and unanswered objections.
 - [Passage.jsx](../src/Passage.jsx) previews text locally. [extract.js](../src/extract.js) splits sentences and suggests editable roles.
 - [shared/argument.js](../shared/argument.js) defines the point types and derives numbered rows and review checks.
 

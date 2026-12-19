@@ -10,6 +10,12 @@
 
 Each command stops at its first failing step. A public provider outage can affect the live check. It should not prevent the core workflow from passing.
 
+## Debate checks
+
+`npm run verify` opens the six Debate views at 1440, 390 and 320 pixels and checks for page overflow. The desktop interaction checks switch a branch, filter open objections, inspect a source, expand a radar gap, start and reset the timer and navigate cue cards. They also check that Escape closes a source dialog before it exits focus mode.
+
+After a build, run `node smoke.mjs --capture-debate` to refresh the six debate screenshots. The separate `--capture` flag updates the main workspace screenshots.
+
 ## Database and application checks
 
 Run `npm ci` and `npm test` from the repository root. The Node test runner uses Supertest against Express and a temporary MongoDB instance. The first run may need network access to download MongoDB. The tests use an isolated database and clear its claims between cases.
