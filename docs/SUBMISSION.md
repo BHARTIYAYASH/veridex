@@ -4,7 +4,7 @@ Use this before making the repository public. The deadline is 72 hours after rec
 
 - [ ] Explain the problem in one sentence and demonstrate a conflicting source.
 - [ ] Inspect git diff and git status. Exclude local databases, credentials, private sources, logs and personal screenshots.
-- [ ] Complete three to five real Code0 activities. Summarize each in README and retain the detailed record in CODE0.md. Disclose Codex assistance honestly.
+- [ ] Complete three to five real Code0 activities. Summarize each in the README with independent checks and outcomes. Disclose Codex assistance honestly.
 - [ ] Use a separate fresh clone with Node 24 and Edge installed. Run `npm ci`, `npm run verify` and, while online, `npm run verify:research`. Start with `npm start`. Record any failures or limitations.
 - [ ] Confirm docs/demo.png and docs/map.png show only the public example library. Mention the single-user limitation and explain how to start MongoDB.
 - [ ] Commit reviewed changes. Create a public GitHub repository, push main and open the URL while signed out. Verify the image and all relative links.

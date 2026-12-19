@@ -33,4 +33,4 @@ Veridex provides a thesis, typed supporting and opposing points, nested replies,
 
 ## Remaining submission work
 
-Complete three to five actual [Code0 activities](../CODE0.md), document the independently checked results in the README and follow the [submission checklist](SUBMISSION.md). The tests establish application behavior only. They do not establish extension usage or replace a live explanation.
+Complete three to five actual Code0 activities, document the independently checked results in the README and follow the [submission checklist](SUBMISSION.md). The tests establish application behavior only. They do not establish extension usage or replace a live explanation.

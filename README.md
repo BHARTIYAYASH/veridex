@@ -91,16 +91,22 @@ A regression test covers source corrections. Deleting and re-adding a source wou
 
 ## AI development experience
 
-**Codex** assisted with implementation, debugging and testing. The following checks are reproducible from the repository.
+Codex assisted with eight parts of Veridex. The checks below describe what the automated tests verified. The final judgment on each claim belongs to the reviewer.
 
-| Development activity | How Codex helped | Verification and outcome |
+| Task | How Codex helped | Verification and outcome |
 | --- | --- | --- |
-| Evidence and review history | Implemented linked citations and prior conclusions | API tests confirm that edits preserve citation IDs and history retains the latest 20 earlier conclusions. |
-| Argument mapping | Implemented nested objections, rebuttals and review checks | Tests reject cycles and invalid parents. The browser workflow verifies an objection closes after a rebuttal. |
-| Document analysis | Integrated local text extraction and model inference | The research workflow imports document fixtures and exercises ranking and classification. |
-| Search reliability | Combined public search providers and handled partial failures | Provider tests simulate unavailable services and check that successful results remain usable. |
+| Request validation | Added checks for invalid claims and duplicate source URLs. | API tests confirmed that rejected edits leave stored evidence unchanged. |
+| Citation corrections | Preserved source IDs during edits and archived earlier conclusions. | Integration tests confirmed that a correction keeps citations intact and reopens review. |
+| Argument mapping | Linked objections and rebuttals to parent points. | Tests rejected circular replies and deletion of points with children. |
+| Document import | Connected PDF and Word extraction to the point editor. | The browser test extracted text from PDF, DOCX and DOC fixtures. |
+| Local semantic analysis | Integrated MiniLM ranking and MobileBERT classification. | Model checks returned support, challenge and unclear results for sample passages. |
+| Web research | Combined results from Wikipedia, Crossref and Europe PMC. | Simulated outages preserved results from available providers and produced a useful error when all failed. |
+| Debate preparation | Built a radar that measures preparation gaps using saved points and sources. | Tests checked repeated citations, missing data and objections without a direct rebuttal. |
+| Presentation controls | Added a rehearsal timer, keyboard navigation and focus mode. | Browser checks exercised the timer and cue cards and checked all six views for overflow at three screen widths. |
 
-**Code0 status.** The required VS Code extension activities are pending. The table above records direct Codex assistance. [CODE0.md](CODE0.md) contains the planned extension tasks and a log for independently verified outcomes.
+### Code0 VS Code extension
+
+The activities above used Codex directly. The assessment requires a separate record of three to five activities completed through Code0, including the assistance received, independent checks and outcomes. That record is pending.
 
 ## Limitations and privacy
 

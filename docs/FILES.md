@@ -43,7 +43,7 @@ Start with [the request walkthrough](ARCHITECTURE.md), then follow one click fro
 - [smoke.mjs](../smoke.mjs) starts an isolated test server, drives a browser with Playwright. It checks review persistence, switches views and verifies removal. Running node smoke.mjs after npm run build exercises the app. See [the example](demo.png) and [the map](map.png).
 - [package.json](../package.json) defines scripts and dependencies. [package-lock.json](../package-lock.json) pins the dependency tree for npm ci.
 - [.env.example](../.env.example) documents optional configuration. [.gitignore](../.gitignore) keeps local data, binaries, installed dependencies, build output and private configuration out of version control.
-- [README.md](../README.md) covers installation and the demonstration. [CODE0.md](../CODE0.md) separates proposed extension activities from actual verification records.
+- [README.md](../README.md) covers installation and the demonstration.
 
 ## Research
 

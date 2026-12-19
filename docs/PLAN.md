@@ -9,7 +9,7 @@ Start in [README](../README.md). Follow this sequence when inheriting the projec
 | 3. Trace one request | [Architecture](ARCHITECTURE.md), [File map](FILES.md) | Point to the submit handler, router, schema and re-render |
 | 4. Exercise the contract | [API](API.md) | Create, review and remove a fictional claim |
 | 5. Verify changes | [Tests](TESTING.md), [Security](SECURITY.md) | Build, run API tests and browser workflow, inspect audit |
-| 6. Use the required extension | [Code0 tasks](../CODE0.md) | Personally verify 3–5 activities and record actual results |
+| 6. Use the required extension | [AI development experience](../README.md#ai-development-experience) | Personally verify 3–5 activities and record actual results |
 | 7. Submit | [Release checklist](SUBMISSION.md) | Reproduce in clean copy and confirm public links |
 
 ## Scope decisions
