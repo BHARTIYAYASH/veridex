@@ -1,5 +1,17 @@
 # Verification guide
 
+## Choose a verification path
+
+| Command | What it checks | Requirements |
+| --- | --- | --- |
+| `npm test` | API, database, parser, argument structure and provider error handling | Node 24 and a MongoDB binary download on first use |
+| `npm run verify` | Build, test suite and main browser workflow | Microsoft Edge. No live searches or AI model downloads |
+| `npm run verify:research` | Build, local inference, document import and live provider search | Microsoft Edge, network access and local model cache space |
+
+Each command stops at its first failing step. A public provider outage can affect the live check. It should not prevent the core workflow from passing.
+
+## Database and application checks
+
 Run `npm ci` and `npm test` from the repository root. The Node test runner uses Supertest against Express and a temporary MongoDB instance. The first run may need network access to download MongoDB. The tests use an isolated database and clear its claims between cases.
 
 | Workflow | Verification | Expected result |

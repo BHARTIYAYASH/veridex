@@ -26,12 +26,10 @@ The model check downloads pinned MiniLM and MobileBERT weights and compares a st
 ## Verify a build
 
 ```powershell
-npm.cmd run build
-npm.cmd test
-node smoke.mjs
+npm.cmd run verify
 ```
 
-The browser test requires Microsoft Edge and uses the built client. Tests use temporary MongoDB instances.
+The command builds the client, runs the tests and launches headless Microsoft Edge. Tests use temporary MongoDB instances. Run `npm.cmd run verify:research` separately for the live checks.
 
 ## Troubleshooting
 
