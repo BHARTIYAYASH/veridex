@@ -106,3 +106,28 @@ test("invalid claims and sources do not alter stored data", async () => {
   assert.equal(await Claim.countDocuments(), 1);
   assert.equal((await Claim.findOne()).sources.length, 0);
 });
+
+test("local browser boundary and malformed requests", async () => {
+  const list = await api.get("/api/claims").expect(200);
+  assert.equal(list.headers["x-powered-by"], undefined);
+  assert.match(
+    list.headers["content-security-policy"],
+    /frame-ancestors 'none'/,
+  );
+  await api.get("/api/claims").set("Host", "external.invalid").expect(403);
+  await api
+    .post("/api/claims")
+    .set("Origin", "https://external.invalid")
+    .send({ title: "Rejected" })
+    .expect(403);
+  await api.post("/api/claims").type("json").send("{").expect(400);
+  await api
+    .post("/api/claims")
+    .send({ title: "x".repeat(17000) })
+    .expect(413);
+  await api
+    .post("/api/claims")
+    .send({ title: { $ne: null } })
+    .expect(400);
+  assert.deepEqual((await api.get("/api/claims")).body, list.body);
+});

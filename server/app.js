@@ -23,6 +23,26 @@ const schema = new Schema(
 );
 export const Claim = mongoose.model("Claim", schema);
 export const app = express();
+app.disable("x-powered-by");
+app.use((req, res, next) => {
+  res.set({
+    "Content-Security-Policy":
+      "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-store",
+  });
+  if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(req.get("host") || "")) {
+    return res.status(403).json({ message: "Local connections only." });
+  }
+  const origin = req.get("origin");
+  if (origin && origin !== "http://" + req.get("host")) {
+    return res
+      .status(403)
+      .json({ message: "Cross-origin requests are disabled." });
+  }
+  next();
+});
 app.use(express.json({ limit: "16kb" }));
 function check(ok, message, status = 400) {
   if (!ok) throw Object.assign(new Error(message), { status });
