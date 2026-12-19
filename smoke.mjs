@@ -64,6 +64,79 @@ try {
   await expect(p.locator(".tree li")).toHaveCount(5);
   await expect(p.getByRole("status")).toHaveCount(0);
   await shot("arguments");
+  await click("Debate");
+  const debate = p.locator(".debate");
+  for (const width of [1440, 390, 320]) {
+    await p.setViewportSize({ width, height: 920 });
+    for (const mode of [
+      "Flowchart",
+      "Clashes",
+      "Matrix",
+      "Radar",
+      "Timeline",
+      "Cue cards",
+    ]) {
+      await click(mode);
+      await expect(
+        debate.getByRole("button", { name: mode, exact: true }),
+      ).toHaveAttribute("aria-pressed", "true");
+      await p.evaluate(() => document.fonts.ready);
+      expect(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        mode + " at " + width,
+      ).toBe(true);
+      if (process.argv.includes("--capture-debate") && width === 1440) {
+        await debate.screenshot({
+          path: "docs/debate-" + mode.toLowerCase().replace(" ", "-") + ".png",
+          animations: "disabled",
+        });
+      }
+    }
+  }
+  await p.setViewportSize({ width: 1440, height: 1050 });
+  await click("Flowchart");
+  await expect(debate.locator(".debate-flow-node")).toHaveCount(4);
+  await debate.getByRole("button", { name: /Dense canopies/ }).click();
+  await expect(debate.locator(".debate-flow-node")).toHaveCount(1);
+  await click("Clashes");
+  await debate.getByLabel("Unanswered only").check();
+  await expect(debate.locator(".clash-pair")).toHaveCount(1);
+  await click("Write a rebuttal");
+  await expect(dialog.locator("[name=kind]")).toHaveValue("Rebuttal");
+  await p.keyboard.press("Escape");
+  await closed();
+  await click("Matrix");
+  await debate.getByRole("button", { name: /Select source 2,/ }).click();
+  await expect(debate.locator(".citation-key")).toContainText("Tree canopies");
+  await click("Open source 2 for point 2");
+  await expect(dialog).toContainText("Tree canopies");
+  await p.keyboard.press("Escape");
+  await closed();
+  await click("Radar");
+  await debate.locator("summary").filter({ hasText: "Replies" }).click();
+  await expect(debate.locator("details[open]")).toContainText("Dense canopies");
+  await click("Timeline");
+  await click("3 min");
+  await expect(p.getByRole("timer")).toHaveText("3:00 left");
+  await click("Start rehearsal");
+  await expect(p.getByRole("timer")).toHaveText(/2:5/);
+  await click("Pause");
+  await click("Reset timer");
+  await expect(p.getByRole("timer")).toHaveText("3:00 left");
+  await click("Cue cards");
+  await click("Focus mode");
+  await p.keyboard.press("ArrowRight");
+  await expect(debate.locator(".cue-slide")).toContainText("Tree shade");
+  await debate.locator(".cue-slide button").first().click();
+  await expect(dialog).toBeVisible();
+  await p.keyboard.press("Escape");
+  await closed();
+  await expect(debate).toHaveClass(/debate-focus/);
+  await p.keyboard.press("Escape");
+  await expect(debate).not.toHaveClass(/debate-focus/);
+  await p.getByRole("button", { name: /^Argument map/ }).click();
   await p.setViewportSize({ width: 390, height: 844 });
   await shot("arguments-mobile");
   await p.setViewportSize({ width: 1440, height: 1050 });
@@ -122,6 +195,11 @@ try {
   const title = "Hybrid work improves team productivity";
   await fill("title", title);
   await save();
+  await click("Debate");
+  await expect(debate).toContainText("Start a line of reasoning");
+  await click("Radar");
+  await expect(debate).toContainText("Add a point or save a source");
+  await click("Evidence");
   for (const [kind, label, note] of [
     [
       "Supports",
