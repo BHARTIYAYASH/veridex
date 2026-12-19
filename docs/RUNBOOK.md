@@ -21,12 +21,11 @@ npm.cmd test
 node smoke.mjs
 ```
 
-The browser test requires Microsoft Edge and replaces `docs/demo.png` using fictional test data. Tests use temporary MongoDB instances.
+The browser test requires Microsoft Edge and uses the built client. Tests use temporary MongoDB instances.
 
 ## Troubleshooting
 
 - **Port busy** — Check whether Veridex is already running. Stop the first instance before starting another. If another program needs that port, set `$env:PORT='4180'` before startup and use the printed URL.
 - **Database locked** — Avoid two instances using the same data folder. Stop the earlier instance cleanly. Keep the database files.
 - **Download blocked** — Check connectivity to fastdl.mongodb.org. For the application, you can instead copy `.env.example` to `.env` if absent and set `MONGODB_URI` to your own running MongoDB database. Tests still require the local binary.
-- **Missing page** — Run the build from the repository root. While running, check `Invoke-RestMethod http://127.0.0.1:4178/api/claims`. An empty collection is normal on first use.
-
+- **Missing page** — Run the build from the repository root. While running, check `Invoke-RestMethod http://127.0.0.1:4178/api/claims`. An empty collection is normal on first use. The example library appears until you create a claim or save a copy.

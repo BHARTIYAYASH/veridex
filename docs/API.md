@@ -6,11 +6,14 @@ Use `http://127.0.0.1:4178/api/claims` as the base URL. Send JSON with `Content-
 | --- | --- | --- | --- |
 | GET | base | None | 200, array of claims ordered by most recently updated |
 | POST | base | `{"title":"Does shade reduce surface temperature?"}` | 201, new claim |
+| POST | /examples/:key | None | 201, independent copy of a catalog example |
 | PATCH | /:id | `{"title":"Does shade cool pavement?"}` | 200, renamed claim with conclusion cleared |
 | POST | /:id/sources | `{"title":"Field notes","url":"https://example.org/data","kind":"Supports","note":"Two sites"}` | 201, updated claim |
 | PATCH | /:id | `{"conclusion":"More samples needed."}` | 200, updated claim |
 | DELETE | /:id/sources/:sid | None | 200, updated claim |
 | DELETE | /:id | None | 204, empty body |
+
+The catalog accepts `sample`, `canopy`, `night`, `satellite` and `parks`. Unknown keys return 404. Each POST creates a fresh document using server-side content. Publisher labels are display metadata in the catalog. To create one editable copy with PowerShell, run `Invoke-RestMethod -Method Post http://127.0.0.1:4178/api/claims/examples/sample`.
 
 Use the returned claim `_id` for `:id` and a source's embedded `_id` for `:sid`. Claims also contain `title`, `conclusion`, `sources`, `createdAt`, `updatedAt` and the Mongoose version key `__v`.
 

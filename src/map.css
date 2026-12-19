@@ -1,0 +1,193 @@
+.branch-map {
+  container-type: inline-size;
+  background: #faf9f5;
+  background-image: radial-gradient(var(--line) 0.7px, transparent 0.9px);
+  background-size: 16px 16px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.branch-tree {
+  --branch-row: 52px;
+  display: grid;
+  grid-template-columns: 22% 9% minmax(0, 1fr);
+  align-items: center;
+  padding: 24px clamp(16px, 3cqw, 36px);
+  min-height: 210px;
+}
+
+.branch-claim,
+.branch-label {
+  position: relative;
+  background: #faf9f5;
+}
+
+.branch-claim {
+  padding-right: 13px;
+}
+
+.branch-claim > span {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+
+.branch-claim strong,
+.branch-source span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.branch-claim strong {
+  font-size: clamp(14px, 1.8cqw, 18px);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.32;
+  -webkit-line-clamp: 6;
+}
+
+.branch-claim::after,
+.branch-label::before,
+.branch-source::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translate(-50%, -50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--branch-color, var(--ink));
+  box-shadow: 0 0 0 3px #faf9f5;
+  z-index: 1;
+}
+
+.branch-claim::after {
+  left: 100%;
+  width: 11px;
+  height: 11px;
+}
+
+.branch-wires {
+  width: 100%;
+  height: calc(var(--branch-rows) * var(--branch-row));
+  min-height: 0;
+  fill: none;
+  opacity: 0.68;
+  stroke-width: 1.25;
+}
+
+.branch-tree > .branch-wires {
+  grid-area: 1 / 2;
+}
+
+.branch-lane {
+  display: grid;
+  grid-template-columns: 120px 13% minmax(0, 1fr);
+  align-items: center;
+}
+
+.branch-label {
+  color: var(--branch-color);
+  padding: 5px 8px 5px 12px;
+  font-size: 13px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.branch-label span {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.branch-source {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: var(--branch-row);
+  padding: 0 6px 0 13px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.4;
+  transition: background 160ms ease;
+}
+
+.branch-source span {
+  -webkit-line-clamp: 2;
+}
+
+.branch-source svg {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.branch-source:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--branch-color) 8%, var(--paper));
+}
+
+.branch-source:is(:hover, :focus-visible) svg {
+  color: var(--branch-color);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .branch-wires path {
+    animation: branch-trace 380ms ease-out backwards;
+  }
+
+  .branch-lane .branch-wires path {
+    animation-delay: 180ms;
+  }
+}
+
+@keyframes branch-trace {
+  from {
+    opacity: 0;
+  }
+}
+
+@container (max-width: 590px) {
+  .branch-tree {
+    display: block;
+    padding: 16px;
+  }
+
+  .branch-tree > .branch-wires,
+  .branch-claim::after {
+    display: none;
+  }
+
+  .branch-lane {
+    grid-template-columns: 32px minmax(0, 1fr);
+    margin-top: 12px;
+  }
+
+  .branch-label {
+    grid-column: 1 / -1;
+    margin-left: 4px;
+  }
+
+  .branch-lane .branch-wires {
+    width: calc(100% - 4px);
+    border-left: 1px solid var(--branch-color);
+    margin-left: 4px;
+  }
+}

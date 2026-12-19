@@ -1,361 +1,497 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  Layers,
   Plus,
   Search,
+  ChevronRight,
+  PanelLeft,
+  Download,
+  Copy,
   Pencil,
   Trash2,
-  ArrowUpRight,
-  Network,
-  List,
+  Menu,
   X,
+  SlidersHorizontal,
+  BookOpen,
+  FolderOpen,
+  CheckCheck,
   Check,
+  Layers,
+  Ellipsis,
 } from "lucide-react";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/source-serif-4";
 import "./style.css";
-const kinds = ["Supports", "Challenges", "Context"];
-const status = (c) =>
-  c.conclusion ? "Reviewed" : c.sources.length ? "In review" : "Draft";
-async function api(path = "", method = "GET", data) {
-  const r = await fetch("/api/claims" + path, {
-    method,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  if (r.status === 204) return;
-  const body = await r.json();
-  if (!r.ok) throw Error(body.message);
-  return body;
-}
-function Editor({ mode, claim, submit, close, error, busy }) {
-  const source = mode === "Add evidence",
-    review = mode === "Review claim";
+import Landscape from "./Landscape";
+import { examples } from "./catalog";
+import { api, status, download } from "./model";
+import Evidence from "./Evidence";
+import Editor from "./Editor";
+
+function Logo() {
   return (
-    <div className="shade">
-      <form
-        role="dialog"
-        aria-label={mode}
-        onSubmit={(e) => {
-          e.preventDefault();
-          submit(Object.fromEntries(new FormData(e.currentTarget)));
-        }}
-      >
-        <header>
-          <h2>{mode}</h2>
-          <button type="button" aria-label="Close" onClick={close}>
-            <X />
-          </button>
-        </header>
-        {review ? (
-          <label>
-            Conclusion
-            <textarea
-              autoFocus
-              name="conclusion"
-              maxLength={1000}
-              defaultValue={claim.conclusion}
-              placeholder="What does the evidence establish? Clear to reopen."
-            />
-          </label>
-        ) : (
-          <label>
-            {source ? "Source title" : "Claim"}
-            <input
-              required
-              autoFocus
-              name="title"
-              maxLength={source ? 140 : 180}
-              defaultValue={mode === "Edit claim" ? claim.title : ""}
-            />
-          </label>
-        )}
-        {source && (
-          <>
-            <label>
-              Source URL
-              <input
-                type="url"
-                name="url"
-                required
-                maxLength={1500}
-                placeholder="https://…"
-              />
-            </label>
-            <label>
-              Relationship
-              <select name="kind">
-                {kinds.map((k) => (
-                  <option key={k}>{k}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Notes
-              <textarea name="note" maxLength={600} />
-            </label>
-          </>
-        )}
-        {claim?.conclusion && !review && mode !== "New claim" && (
-          <p>Saving will clear the existing conclusion and reopen review.</p>
-        )}
-        {error && <p role="alert">{error}</p>}
-        <button disabled={busy} className="primary">
-          Save
-        </button>
-      </form>
+    <div className="brand">
+      <svg viewBox="0 0 38 36" fill="currentColor" aria-hidden="true">
+        <path d="M0 3h9l10 19-4.5 8.5zM13 3h10l-5 9.5zM28 3h9L21 34h-5z" />
+      </svg>
+      Veridex
     </div>
   );
 }
-function Evidence({ claim: c, remove }) {
-  const [map, setMap] = useState(false);
+
+function Library({
+  items,
+  isExample,
+  switchLibrary,
+  selected,
+  select,
+  close,
+  start,
+  searchRef,
+}) {
+  const [query, setQuery] = useState(""),
+    [filter, setFilter] = useState("All claims");
+  const visible = items.filter(
+    (c) =>
+      (filter === "All claims" || status(c) === filter) &&
+      c.title.toLowerCase().includes(query.trim().toLowerCase()),
+  );
   return (
     <>
-      <header>
-        <h2>Evidence ({c.sources.length})</h2>
-        <button onClick={() => setMap(!map)}>
-          {map ? (
-            <>
-              <List />
-              List view
-            </>
-          ) : (
-            <>
-              <Network />
-              Map view
-            </>
-          )}
+      <div className="side-head">
+        <Logo />
+        <button
+          className="mobile icon"
+          onClick={close}
+          aria-label="Close library"
+        >
+          <X />
         </button>
-      </header>
-      {!c.sources.length ? (
-        <p>Add a source to begin reviewing this claim.</p>
-      ) : (
-        <div className={map ? "map" : ""}>
-          {map && <strong>{c.title}</strong>}
-          {(map ? kinds : ["All"]).map((k) => (
-            <section key={k}>
-              {map && <b className={k}>{k}</b>}
-              {c.sources
-                .filter((s) => !map || s.kind === k)
-                .map((s) => (
-                  <article key={s._id}>
-                    <header>
-                      <small className={s.kind}>{s.kind}</small>
-                      <button
-                        aria-label={"Remove " + s.title}
-                        onClick={() => remove(s)}
-                      >
-                        <Trash2 />
-                      </button>
-                    </header>
-                    <a href={s.url} target="_blank" rel="noreferrer">
-                      {s.title} <ArrowUpRight />
-                    </a>
-                    <p>{s.note || new URL(s.url).hostname}</p>
-                  </article>
-                ))}
-            </section>
-          ))}
-        </div>
-      )}
+      </div>
+      <button className="new" onClick={start}>
+        <Plus />
+        New claim
+      </button>
+      <label className="search">
+        <Search />
+        <input
+          type="search"
+          placeholder="Search claims"
+          aria-label="Search claims"
+          ref={searchRef}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        {!query && <kbd>/</kbd>}
+      </label>
+      <div className="side-label">
+        <span>
+          {isExample ? "Examples" : "My claims"} · {visible.length}
+        </span>
+        <label className="filter">
+          {filter !== "All claims" ? filter : "Filter"}
+          <SlidersHorizontal />
+          <select
+            aria-label="Status"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          >
+            {["All claims", "In review", "Reviewed", "Draft"].map((k) => (
+              <option key={k}>{k}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div className="claims">
+        {visible.map((c) => (
+          <button
+            key={c._id}
+            className="claim"
+            aria-current={selected?._id === c._id ? "true" : undefined}
+            onClick={() => select(c)}
+          >
+            <span>{c.title}</span>
+            <small>
+              <i data-status={status(c)} />
+              {status(c)}
+              <em>·</em>
+              {c.sources.length} {c.sources.length === 1 ? "source" : "sources"}
+            </small>
+          </button>
+        ))}
+        {!visible.length && (
+          <div className="side-empty">
+            {items.length ? (
+              <>
+                <p>No matching claims</p>
+                <button
+                  onClick={() => {
+                    setQuery("");
+                    setFilter("All claims");
+                  }}
+                >
+                  Clear filters
+                </button>
+              </>
+            ) : (
+              <p>Your saved claims will appear here.</p>
+            )}
+          </div>
+        )}
+      </div>
+      <button className="library-switch" onClick={switchLibrary}>
+        {isExample ? <FolderOpen /> : <BookOpen />}
+        {isExample ? "My workspace" : "Example library"}
+        <ChevronRight />
+      </button>
     </>
   );
 }
-function App() {
-  const [items, set] = useState([]),
-    [selected, select] = useState(),
-    [mode, open] = useState(""),
-    [error, fail] = useState(""),
-    [query, search] = useState(""),
-    [filter, change] = useState("All"),
-    [busy, wait] = useState(true);
-  useEffect(() => {
-    api()
-      .then(set)
-      .catch((e) => fail(e.message))
-      .finally(() => wait(false));
-  }, []);
-  const visible = items.filter(
-    (i) =>
-      i.title.toLowerCase().includes(query.toLowerCase()) &&
-      (filter === "All" || status(i) === filter),
-  );
-  const c = visible.find((i) => i._id === selected) || visible[0],
-    path = "/" + c?._id;
-  function show(name) {
-    fail("");
-    open(name);
-  }
-  async function save(url, method, data) {
-    wait(true);
-    fail("");
-    try {
-      const updated = await api(url, method, data);
-      set((old) => [
-        ...(updated ? [updated] : []),
-        ...old.filter((i) => i._id !== (updated?._id || c._id)),
-      ]);
-      select(updated?._id);
-      change("All");
-      search("");
-      open("");
-    } catch (e) {
-      fail(e.message);
-    } finally {
-      wait(false);
-    }
-  }
-  function submit(data) {
-    if (mode === "New claim") return save("", "POST", data);
-    if (mode === "Add evidence") return save(path + "/sources", "POST", data);
-    return save(path, "PATCH", data);
-  }
+
+function Workspace({ claim, isExample, open, copy, busy }) {
+  const [menu, setMenu] = useState(false);
   return (
     <>
-      <nav>
-        <div>
-          <Layers /> Veridex
+      <section className="masthead">
+        <div className="art" aria-hidden="true">
+          <Landscape />
         </div>
-        <span>Personal workspace</span>
-      </nav>
-      <main>
-        <header>
-          <h1>Investigations</h1>
-          <button
-            className="primary"
-            disabled={busy}
-            onClick={() => show("New claim")}
-          >
-            <Plus />
-            New claim
-          </button>
-        </header>
-        <div className="stats">
-          {[
-            ["Claims", items.length],
-            ["Sources", items.reduce((n, i) => n + i.sources.length, 0)],
-            ["Reviewed", items.filter((i) => i.conclusion).length],
-          ].map(([k, n]) => (
-            <div key={k}>
-              {k}
-              <strong>{n}</strong>
-            </div>
-          ))}
-        </div>
-        {!mode && error && <p role="alert">{error} Try refreshing.</p>}
-        <div className="layout">
-          <aside>
-            <div className="search">
-              <Search />
-              <input
-                aria-label="Search claims"
-                placeholder="Search claims"
-                value={query}
-                onChange={(e) => search(e.target.value)}
-              />
-            </div>
-            <select
-              aria-label="Status"
-              value={filter}
-              onChange={(e) => change(e.target.value)}
-            >
-              {["All", "Draft", "In review", "Reviewed"].map((k) => (
-                <option key={k}>{k}</option>
-              ))}
-            </select>
-            {visible.map((i) => (
-              <button
-                className={i === c ? "active row" : "row"}
-                key={i._id}
-                onClick={() => select(i._id)}
-              >
-                {i.title}
-                <small>
-                  {status(i)} · {i.sources.length} sources
-                </small>
-              </button>
-            ))}
-          </aside>
-          <div className="detail">
-            {!c ? (
-              <div className="empty">
-                <Network />
-                <h2>
-                  {busy
-                    ? "Loading…"
-                    : items.length
-                      ? "No matching claims"
-                      : "Start with a claim"}
-                </h2>
-                <p>
-                  {items.length
-                    ? "Try a different search or status."
-                    : "Create a claim, compare sources and record your conclusion."}
-                </p>
-              </div>
+        <div className="intro">
+          <div className="meta">
+            <span className="state">
+              <i data-status={status(claim)} />
+              {status(claim)}
+            </span>
+            <span className="source-count">
+              <Layers />
+              {claim.sources.length}{" "}
+              {claim.sources.length === 1 ? "source" : "sources"}
+            </span>
+          </div>
+          <h1>{claim.title}</h1>
+          <div className="actions">
+            {isExample ? (
+              <>
+                <button className="primary" disabled={busy} onClick={copy}>
+                  <Copy />
+                  Save a copy
+                </button>
+                <button
+                  className="secondary"
+                  onClick={() => open("About this example")}
+                >
+                  <BookOpen />
+                  About example
+                </button>
+              </>
             ) : (
               <>
-                <header>
-                  <small>{status(c)}</small>
-                  <div>
-                    <button
-                      aria-label="Edit claim"
-                      onClick={() => show("Edit claim")}
-                    >
-                      <Pencil />
-                    </button>
-                    <button
-                      aria-label="Delete claim"
-                      onClick={() =>
-                        confirm("Delete this claim and all evidence?") &&
-                        save(path, "DELETE")
-                      }
-                    >
-                      <Trash2 />
-                    </button>
-                  </div>
-                </header>
-                <h2 className="title">{c.title}</h2>
-                <div className="actions">
-                  <button
-                    className="primary"
-                    onClick={() => show("Add evidence")}
-                  >
-                    <Plus />
-                    Add evidence
-                  </button>
-                  <button
-                    disabled={!c.sources.length}
-                    onClick={() => show("Review claim")}
-                  >
-                    <Check />
-                    Review claim
-                  </button>
-                </div>
-                {c.conclusion && (
-                  <blockquote>
-                    <b>Conclusion</b>
-                    <p>{c.conclusion}</p>
-                  </blockquote>
-                )}
-                <Evidence
-                  claim={c}
-                  remove={(s) =>
-                    confirm("Remove source and clear any conclusion?") &&
-                    save(path + "/sources/" + s._id, "DELETE")
+                <button
+                  className="primary"
+                  onClick={() => open("Add evidence")}
+                >
+                  <Plus />
+                  Add evidence
+                </button>
+                <button
+                  className="secondary"
+                  disabled={!claim.sources.length}
+                  title={
+                    !claim.sources.length
+                      ? "Add a source to review this claim"
+                      : undefined
                   }
-                />
+                  onClick={() => open("Review claim")}
+                >
+                  <CheckCheck />
+                  {claim.conclusion ? "Edit review" : "Review claim"}
+                </button>
+                <button
+                  className="secondary icon"
+                  aria-label="Claim actions"
+                  aria-expanded={menu}
+                  onClick={() => setMenu(!menu)}
+                >
+                  <Ellipsis />
+                </button>
+                {menu && (
+                  <>
+                    <button
+                      tabIndex={-1}
+                      className="dismiss"
+                      aria-label="Close actions"
+                      onClick={() => setMenu(false)}
+                    />
+                    <div
+                      className="actions-menu"
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") setMenu(false);
+                      }}
+                    >
+                      <button
+                        onClick={() => {
+                          setMenu(false);
+                          open("Edit claim");
+                        }}
+                      >
+                        <Pencil />
+                        Edit claim
+                      </button>
+                      <button
+                        className="danger"
+                        onClick={() => {
+                          setMenu(false);
+                          open("Delete claim");
+                        }}
+                      >
+                        <Trash2 />
+                        Delete claim
+                      </button>
+                    </div>
+                  </>
+                )}
               </>
             )}
           </div>
         </div>
-      </main>
-      {mode && (
-        <Editor
-          {...{ mode, claim: c, submit, error, busy }}
-          close={() => show("")}
+      </section>
+      <Evidence
+        claim={claim}
+        onSelect={(source) => open("Source details", source)}
+        onAdd={() => open("Add evidence")}
+        isExample={isExample}
+        onReview={() => open("Review claim")}
+      />
+    </>
+  );
+}
+
+function App() {
+  const [records, setRecords] = useState(null),
+    [sample, setSample] = useState(false),
+    [id, setId] = useState(""),
+    [modal, setModal] = useState(null),
+    [error, setError] = useState(""),
+    [busy, setBusy] = useState(false),
+    [message, notify] = useState(""),
+    [collapsed, collapse] = useState(false),
+    [drawer, setDrawer] = useState(false);
+  const searchRef = useRef(null);
+  const items = sample ? examples : records || [];
+  const claim = items.find((c) => c._id === id) || items[0];
+  const path = claim ? "/" + claim._id : "";
+  const close = () => setDrawer(false);
+  function open(mode, source) {
+    setError("");
+    close();
+    setModal(mode ? { mode, source } : null);
+  }
+  function choose(isExample, nextId = "") {
+    setId(nextId);
+    setSample(isExample);
+    close();
+    setError("");
+    window.scrollTo(0, 0);
+  }
+  useEffect(() => {
+    api()
+      .then((rows) => {
+        setRecords(rows);
+        setSample(!rows.length);
+      })
+      .catch((e) => setError(e.message));
+  }, []);
+  useEffect(() => {
+    const shortcuts = (e) => {
+      if (modal) return;
+      if (e.key === "Escape") close();
+      if (e.key === "/" && !e.target.matches("input,textarea,select")) {
+        e.preventDefault();
+        collapse(false);
+        if (window.innerWidth <= 860) setDrawer(true);
+        requestAnimationFrame(() => searchRef.current?.focus());
+      }
+    };
+    window.addEventListener("keydown", shortcuts);
+    return () => window.removeEventListener("keydown", shortcuts);
+  }, [modal]);
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => notify(""), 3000);
+    return () => clearTimeout(timer);
+  }, [message]);
+  async function save(url, method, data, notice) {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const updated = await api(url, method, data);
+      setRecords((rows) => [
+        ...(updated ? [updated] : []),
+        ...rows.filter((c) => c._id !== (updated?._id || claim._id)),
+      ]);
+      choose(false, updated?._id);
+      open(null);
+      notify(notice);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  function submit(data) {
+    switch (modal.mode) {
+      case "New claim":
+        return save("", "POST", data, "Claim created");
+      case "Add evidence":
+        return save(path + "/sources", "POST", data, "Evidence added");
+      case "Delete claim":
+        return save(path, "DELETE", undefined, "Claim deleted");
+      case "Remove source":
+        return save(
+          path + "/sources/" + modal.source._id,
+          "DELETE",
+          undefined,
+          "Source removed",
+        );
+      case "Review claim":
+      case "Edit claim":
+        return save(path, "PATCH", data, "Changes saved");
+    }
+  }
+  if (!records)
+    return (
+      <div className="loading">
+        <Logo />
+        {error ? (
+          <>
+            <p role="alert">{error}</p>
+            <button className="primary" onClick={() => location.reload()}>
+              Try again
+            </button>
+          </>
+        ) : (
+          "Opening workspace…"
+        )}
+      </div>
+    );
+  return (
+    <div
+      className={
+        "shell" + (collapsed ? " collapsed" : "") + (drawer ? " drawer" : "")
+      }
+    >
+      {drawer && (
+        <button
+          className="veil"
+          aria-label="Dismiss navigation"
+          onClick={close}
         />
       )}
-    </>
+      <aside aria-label="Claim library">
+        <Library
+          key={claim?._id || "empty"}
+          {...{ items, selected: claim, isExample: sample, close, searchRef }}
+          start={() => open("New claim")}
+          select={(c) => choose(sample, c._id)}
+          switchLibrary={() => choose(!sample)}
+        />
+      </aside>
+      <main>
+        <header className="top">
+          <div className="crumb">
+            <button
+              className="desktop icon"
+              aria-label="Toggle sidebar"
+              onClick={() => collapse(!collapsed)}
+            >
+              <PanelLeft />
+            </button>
+            <button
+              className="mobile icon"
+              aria-label="Open library"
+              onClick={() => setDrawer(true)}
+            >
+              <Menu />
+            </button>
+            <span>{sample ? "Example library" : "My workspace"}</span>
+            {claim && (
+              <>
+                <ChevronRight />
+                <strong>Claim details</strong>
+              </>
+            )}
+          </div>
+          <div className="tools">
+            {claim && (
+              <button
+                onClick={() => download(claim)}
+                aria-label="Export report"
+              >
+                <Download />
+                <span>Export report</span>
+              </button>
+            )}
+            <button
+              className="mobile icon"
+              aria-label="Create claim"
+              onClick={() => open("New claim")}
+            >
+              <Plus />
+            </button>
+          </div>
+        </header>
+        {error && !modal && <p role="alert">{error}</p>}
+        {claim ? (
+          <Workspace
+            key={claim._id}
+            {...{ claim, isExample: sample, busy, open }}
+            copy={() =>
+              save(
+                "/examples/" + claim._id,
+                "POST",
+                undefined,
+                "Copy saved to your workspace",
+              )
+            }
+          />
+        ) : (
+          <section className="masthead blank">
+            <div className="art">
+              <Landscape />
+            </div>
+            <div className="intro">
+              <h1>What would you like to investigate?</h1>
+              <p>
+                Start with a claim, then collect evidence for and against it.
+              </p>
+              <div className="actions">
+                <button className="primary" onClick={() => open("New claim")}>
+                  <Plus />
+                  Create a claim
+                </button>
+                <button className="secondary" onClick={() => choose(true)}>
+                  See examples
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+      </main>
+      {modal && (
+        <Editor
+          key={modal.mode}
+          {...modal}
+          {...{ claim, busy, submit, error, isExample: sample, open }}
+        />
+      )}
+      {message && (
+        <div role="status" className="toast">
+          <Check />
+          {message}
+        </div>
+      )}
+    </div>
   );
 }
 createRoot(document.getElementById("root")).render(<App />);

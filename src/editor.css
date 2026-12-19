@@ -1,0 +1,113 @@
+.editor {
+  width: min(480px, calc(100vw - 28px));
+  max-height: 90dvh;
+  margin: auto;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 24px 72px #13282030;
+  overflow-wrap: anywhere;
+}
+.editor::backdrop {
+  background: #0c211d66;
+  backdrop-filter: blur(4px);
+}
+.editor form {
+  display: grid;
+  gap: 18px;
+  padding: clamp(18px, 4vw, 30px);
+}
+.editor-head,
+.editor-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.editor h2,
+.editor h3 {
+  font:
+    500 28px/1.14 "Source Serif 4 Variable",
+    Georgia,
+    serif;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+.editor h3 {
+  font-size: 23px;
+}
+.editor label {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.editor :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  line-height: 1.4;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--ink);
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  resize: vertical;
+}
+.editor :is(input, select, textarea):focus {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+}
+.editor p {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--muted);
+  white-space: pre-wrap;
+}
+.editor a,
+.editor small {
+  color: var(--green);
+  font-weight: 600;
+}
+.editor a {
+  text-underline-offset: 4px;
+}
+.editor small {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.editor-foot {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.editor-foot .danger {
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+.editor-foot .danger[type="submit"] {
+  background: #9a342b;
+  color: white;
+}
+.editor-foot .danger[type="button"] {
+  margin-right: auto;
+}
+.editor [role="alert"] {
+  color: #9a342b;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .editor[open] {
+    animation: enter-editor 0.18s ease-out;
+  }
+  @keyframes enter-editor {
+    from {
+      transform: translateY(8px);
+      opacity: 0;
+    }
+  }
+}

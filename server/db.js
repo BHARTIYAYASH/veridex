@@ -10,7 +10,11 @@ export async function connect(test = false) {
     if (!test) await mkdir(dbPath, { recursive: true });
     local = await MongoMemoryServer.create({
       binary: { downloadDir: resolve(".cache", "verified"), version: "7.0.30" },
-      instance: { storageEngine: "wiredTiger", ...(!test && { dbPath }) },
+      instance: {
+        launchTimeout: 90000,
+        storageEngine: "wiredTiger",
+        ...(!test && { dbPath }),
+      },
     });
     uri = local.getUri("veridex");
   }

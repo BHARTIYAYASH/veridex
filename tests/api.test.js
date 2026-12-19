@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import request from "supertest";
 import { app, Claim } from "../server/app.js";
 import { connect } from "../server/db.js";
+import { examples } from "../src/catalog.js";
 
 const api = request(app);
 const root = "/api/claims";
@@ -28,6 +29,29 @@ beforeEach(async () => {
     .expect(201);
   assert.equal(body.title, "First claim");
   path = root + "/" + body._id;
+});
+
+test("saving examples copies only catalog content and assigns database IDs", async () => {
+  const prefix = root + "/examples/";
+  await api.post(prefix + "unknown").expect(404);
+  assert.equal(await Claim.countDocuments(), 1);
+  for (const example of examples) {
+    const { body } = await api
+      .post(prefix + example._id)
+      .send({ title: "Override", sources: [source], conclusion: "Override" })
+      .expect(201);
+    assert.match(body._id, /^[0-9a-f]{24}$/);
+    assert.equal(body.title, example.title);
+    assert.equal(body.conclusion, example.conclusion);
+    assert.equal(body.sources.length, example.sources.length);
+    for (const [index, saved] of body.sources.entries()) {
+      const { title, url, kind, note } = example.sources[index];
+      const { _id, ...fields } = saved;
+      assert.match(_id, /^[0-9a-f]{24}$/);
+      assert.deepEqual(fields, { title, url, kind, note });
+    }
+    assert.ok(await Claim.exists({ _id: body._id }));
+  }
 });
 
 test("edits persist and deleting a claim removes its embedded evidence", async () => {

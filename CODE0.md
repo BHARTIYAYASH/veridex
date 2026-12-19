@@ -1,12 +1,17 @@
 # Code0 development record
 
-Open the Veridex repository root in VS Code. Install [Code0 by Frigga](https://marketplace.visualstudio.com/items?itemName=frigga.code0). Run `npm test` and `npm run build` for a baseline. Use the prompts one at a time in the extension. Review each diff and run the checks yourself. Never paste credentials or local research data.
+## Connect Code0 to Codex
+
+1. Open the repository folder in VS Code. On this development machine the Codex CLI is installed and `codex login status` confirmed a ChatGPT sign-in. This verifies the CLI only.
+2. Fully quit and reopen VS Code if Code0 reports that Codex is missing. In a fresh integrated terminal, check `codex --version` and `codex login status`. If the command is missing, check `where.exe codex` and the terminal PATH.
+3. Open [Code0 by Frigga](https://marketplace.visualstudio.com/items?itemName=frigga.code0), sign in if prompted, select Veridex and choose **Codex** in the Code0 chat provider menu. Code0 can use the signed-in CLI. Check the selected provider in the chat header. Avoid sharing unrelated repositories.
+4. Run `npm test` and `npm run build` for a baseline. Send each prompt in Code0 chat. Read the answer, review changes, and run the checks yourself. Keep credentials and private data out of chat.
 
 These are planned activities. No Code0 use is claimed yet. Complete three to five actual activities. Replace the pending paragraph in README.md with a short summary of the completed tasks, assistance, independent checks and outcomes. Keep the detailed record below and remove unused plans before submission.
 
 ## 1. Understand the review workflow
 
-> In this Veridex MERN workspace, inspect src/main.jsx and server/app.js. Trace creating a claim, adding evidence, saving a conclusion and deleting evidence from React through Express to MongoDB. Identify where status is derived and where conclusions are cleared. Give file and function references and one possible edge case. Do not edit files.
+> In this Veridex MERN workspace, inspect src/main.jsx, src/model.js and server/app.js. Trace creating a claim, adding evidence, saving a conclusion and deleting evidence from React through Express to MongoDB. Identify where status is derived and where conclusions are cleared. Give file and function references and one possible edge case. Do not edit files.
 
 Verify by tracing the code yourself. Use browser Network tools to compare the PATCH and DELETE responses with the screen after refresh. Explain the status changes in your own words.
 
@@ -16,17 +21,17 @@ Verify by tracing the code yourself. Use browser Network tools to compare the PA
 
 Run the new tests. If a defect appears, reproduce it before fixing it. Inspect a GET after a rejected update and check that the existing conclusion survives. Run npm test.
 
-## 3. Improve evidence comparison
+## 3. Check keyboard access to the map
 
-> In src/main.jsx and src/style.css, add accessible per-category counts to the evidence map for Supports, Challenges and Context, including zero counts. Derive counts from the selected claim’s existing sources. Avoid new requests, dependencies or stored counters. Keep the narrow mobile layout readable. Explain the changes.
+> Trace the path from src/EvidenceMap.jsx through source details in the React workspace. Add a browser regression check for opening an example source with Enter, closing with Escape and returning focus to the original source. Use the existing Playwright setup. If focus is lost, explain why and propose the smallest correction.
 
-Run npm run build and reload the running app, or run npm run dev if stopped. Add two supporting sources and one challenge. Verify counts of 2, 1 and 0. Remove a source, switch claims, refresh and check at a narrow viewport.
+Run `npm run build` and `node smoke.mjs`. Repeat manually with only the keyboard. Record whether the focused source is still visible after closing details.
 
-## 4. Test database duplicate handling
+## 4. Verify that saved examples are independent
 
-> Read server/app.js and tests/api.test.js. Add missing integration coverage for per-claim duplicate URL detection using the existing isolated MongoDB setup. Test mixed-case hostnames, default HTTPS port and fragments, then confirm the same URL is allowed on another claim. Verify stored counts via GET after conflict. Explain each assertion. Avoid redundant tests and do not change production behavior.
+> Check the existing catalog test in tests/api.test.js and POST /api/claims/examples/:key in server/app.js. Add an isolated integration test that saves the same example twice, removes a source from one copy and verifies the second copy and the original catalog retain all sources. Explain how MongoDB assigns IDs. Avoid changes to production code.
 
-Run npm test and inspect actual response codes and counts. Manually repeat with https://EXAMPLE.org:443/report#one and https://example.org/report#two. Explain why hostname and fragment handling differ from path handling.
+Run `npm test`. In the browser, repeat with two copies of the urban trees example. Look for five sources on the edited copy and six on the untouched copy and original. Delete only your disposable copies.
 
 ## Actual activity log
 

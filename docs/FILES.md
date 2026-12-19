@@ -5,19 +5,12 @@ Start with [the request walkthrough](ARCHITECTURE.md), then follow one click fro
 ## Browser
 
 - [index.html](../index.html) supplies the root element and JavaScript entry point.
-- [src/main.jsx](../src/main.jsx) contains the React components and request helper. Read the functions below in order for a form submission.
-- [src/style.css](../src/style.css) controls the workspace layout, controls, evidence categories, dialog and responsive presentation.
-
-| Function | Responsibility |
-| --- | --- |
-| App | Owns claims, selection, search text, status filter, dialog mode, loading state and error text. Its effect retrieves the initial list. |
-| show | Clears an old message and changes the active editor. |
-| Editor | Renders fields for the current action and passes form values to the parent. |
-| submit | Selects the endpoint and HTTP method for a new claim, source or update. |
-| save | Sends the mutation, reconciles the returned record or deletion with local state and handles errors. |
-| api | Wraps fetch, serializes JSON, handles 204 responses without a body and raises server errors. |
-| status | Calculates the label from the conclusion and source count. |
-| Evidence | Switches between a list and grouped map. Sends removal requests through the parent callback. |
+- [src/main.jsx](../src/main.jsx) mounts React. App holds saved records, the current library, selection and dialog state. Library searches titles and filters by status. Workspace handles actions for the selected claim.
+- [src/catalog.js](../src/catalog.js) defines five examples using the sources in [src/example.js](../src/example.js). The API imports this same catalog to save copies.
+- [src/model.js](../src/model.js) defines category metadata, derives review status, formats hostnames, wraps fetch and downloads plain text reports.
+- [src/Evidence.jsx](../src/Evidence.jsx) presents the selected evidence. [src/EvidenceMap.jsx](../src/EvidenceMap.jsx) groups the visible sources into colored SVG branches. A selection opens source details.
+- [src/Editor.jsx](../src/Editor.jsx) handles dialogs. In App, submit picks a route and method. The save function waits for the server, reconciles the saved record with local state and reports failures.
+- [src/Landscape.jsx](../src/Landscape.jsx) renders the decorative illustration. [src/style.css](../src/style.css) styles the workspace, with [src/map.css](../src/map.css) handling map layout and motion.
 
 ## Server
 
@@ -30,7 +23,7 @@ Start with [the request walkthrough](ARCHITECTURE.md), then follow one click fro
 | field | Creates reusable required, trimmed text definitions with length limits. |
 | check | Throws an HTTP error if a business rule fails. |
 | read | Extracts and trims text, checking type and required values. |
-| Claim collection handlers | List claims or create a claim. |
+| Claim collection handlers | List claims, create a claim or copy a catalog entry. |
 | Claim lookup middleware | Checks the ID and attaches the matching document to the request. |
 | Claim mutation handlers | Edit title, save a review or delete the claim. |
 | Source handlers | Validate and append a link or remove an embedded source by ID. |
@@ -39,8 +32,7 @@ Start with [the request walkthrough](ARCHITECTURE.md), then follow one click fro
 ## Verification and setup
 
 - [tests/api.test.js](../tests/api.test.js) uses Node tests and Supertest for persistence, deletion, review rules, duplicate URLs and invalid input. Run npm test.
-- [smoke.mjs](../smoke.mjs) starts an isolated test server, seeds fictional data and drives a browser with Playwright. It checks review persistence, switches views and verifies removal. Running node smoke.mjs after npm run build regenerates [demo.png](demo.png).
+- [smoke.mjs](../smoke.mjs) starts an isolated test server, drives a browser with Playwright. It checks review persistence, switches views and verifies removal. Running node smoke.mjs after npm run build exercises the app. See [the example](demo.png) and [the map](map.png).
 - [package.json](../package.json) defines scripts and dependencies. [package-lock.json](../package-lock.json) pins the dependency tree for npm ci.
 - [.env.example](../.env.example) documents optional configuration. [.gitignore](../.gitignore) keeps local data, binaries, installed dependencies, build output and private configuration out of version control.
 - [README.md](../README.md) covers installation and the demonstration. [CODE0.md](../CODE0.md) separates proposed extension activities from actual verification records.
-

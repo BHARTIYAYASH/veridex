@@ -1,11 +1,15 @@
 # How Veridex works
 
-Veridex helps one researcher compare evidence and write a conclusion. The researcher decides what a source means. The application neither fetches articles nor assigns a truth score. The example records in the screenshot are fictional.
+Veridex helps one researcher compare evidence and write a conclusion. The researcher decides what a source means. The application neither fetches articles nor assigns a truth score. The example library uses real publications with short editorial summaries. A claim in this library is a prompt for investigation.
+
+## From sample to saved claim
+
+If the initial GET returns an empty list, React shows the read-only catalog in `src/catalog.js`. Browsing it writes nothing. **Save a copy** sends a catalog key to the server. The server reads its own catalog, copies the title, conclusion and source fields, and lets MongoDB and Mongoose assign new identifiers. The browser switches to the saved claim. Duplicating the sample costs storage but keeps edits independent.
 
 ## Follow one request
 
 1. React loads the workspace with GET /api/claims. The database sorts records by most recently updated. Search, status filtering and counts run in the browser.
-2. Choose Add evidence. The editor collects a title, URL, relationship and optional note. The browser serializes the form to JSON and sends POST /api/claims/:id/sources.
+2. On a saved claim, choose Add evidence. The editor collects a title, URL, relationship and optional note. The browser serializes the form to JSON and sends POST /api/claims/:id/sources.
 3. Express limits JSON bodies to 16 KB. Middleware validates the identifier, loads the claim and makes it available to the route. Bad identifiers return 400 and absent claims return 404.
 4. The route checks required text, parses a web URL, rejects embedded credentials and removes the fragment. It compares the normalized link against this claim’s existing evidence. A repeated link returns 409. Query strings remain significant, so tracking parameters can produce apparent duplicates.
 5. The route appends an embedded source and clears the conclusion. Mongoose validates lengths and permitted categories before saving. MongoDB applies the document write atomically, so readers see the evidence and review state change together.
@@ -44,4 +48,3 @@ A conclusion requires evidence. Clearing a conclusion reopens review. Saving a t
 | Optimistic concurrency | A version check detects conflicting saves without locking a record while someone edits it. |
 | Derived state | A value calculated from existing data, such as the status shown above. |
 | WiredTiger | MongoDB storage engine used for the local data files. |
-

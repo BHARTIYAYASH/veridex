@@ -8,7 +8,9 @@ Run `npm ci` and `npm test` from the repository root. The Node test runner uses 
 | Review | Automated API | Reject conclusions without evidence. Adding or removing a source clears a prior conclusion. |
 | Duplicate sources | Automated API | Host case and fragment differences yield 409 within one claim. Another claim can reuse the URL. |
 | Validation | Automated API | Bad IDs, invalid titles, disallowed URLs and unknown evidence kinds return 400 without altering stored data. |
-| Dashboard | Manual | Create two claims, add evidence to one and review it. Search and filter by status, then clear filters and check counts. |
+| Example copies | Automated API | Check catalog content, new IDs and rejection of unknown keys. |
+| Report | Manual | Export a claim and compare the downloaded text with the title, conclusion and complete source list. |
+| Library | Manual | Create two claims, add evidence to one and review it. Search and filter by status, then clear filters and check counts. |
 | Evidence map | Manual | Add one source per kind. Switch views and compare titles and links. |
 | Persistence | Manual | Restart the app and reload the page. Saved claims and sources should remain. |
 
@@ -19,4 +21,4 @@ The API suite does not establish browser accessibility, behavior under load, or 
 
 ## Additional automated checks
 
-The fifth API test checks host and origin rejection, security headers, malformed JSON, the 16 KiB limit and object input. See SECURITY.md. Run npm run build and node smoke.mjs to exercise the React workflow in headless Microsoft Edge. This regenerates the demonstration screenshot from fictional records.
+The local browser boundary test checks host and origin rejection, security headers, malformed JSON, the 16 KiB limit and object input. See SECURITY.md. Run npm run build and node smoke.mjs to exercise the React workflow in headless Microsoft Edge.

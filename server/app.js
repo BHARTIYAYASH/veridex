@@ -1,5 +1,6 @@
 import express from "express";
 import mongoose from "mongoose";
+import { examples } from "../src/catalog.js";
 const { Schema } = mongoose;
 const field = (maxlength) => ({
   type: String,
@@ -61,6 +62,21 @@ app.get("/api/claims", async (req, res) =>
 app.post("/api/claims", async (req, res) =>
   res.status(201).json(await Claim.create({ title: read(req.body, "title") })),
 );
+app.post("/api/claims/examples/:key", async (req, res) => {
+  const example = examples.find((item) => item._id === req.params.key);
+  check(example, "Example not found.", 404);
+  const claim = await Claim.create({
+    title: example.title,
+    conclusion: example.conclusion,
+    sources: example.sources.map(({ title, url, kind, note }) => ({
+      title,
+      url,
+      kind,
+      note,
+    })),
+  });
+  res.status(201).json(claim);
+});
 app.use("/api/claims/:id", async (req, res, next) => {
   check(mongoose.isObjectIdOrHexString(req.params.id), "Invalid claim ID.");
   req.claim = await Claim.findById(req.params.id);

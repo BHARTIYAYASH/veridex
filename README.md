@@ -17,7 +17,15 @@ Open [the workspace](http://127.0.0.1:4178). The dev command builds the React cl
 
 No account or API keys are needed. By default the first launch downloads MongoDB 7.0.30 into `.cache/` and starts a local MongoDB process with persistent WiredTiger data in `.data/`. Allow network access for the download. To use an existing MongoDB instead, copy `.env.example` to `.env`, uncomment `MONGODB_URI` and set a connection string including the database name. Set `PORT` to change the HTTP port. Keep credentials out of Git.
 
-## Walkthrough
+## Explore a sample
+
+An empty database opens the read-only **Example library**. The first investigation compares six sources on urban trees and summer temperatures. Open any source for its notes, or switch to the map and select a branch. The category labels reflect editorial judgments.
+
+![Evidence map for the urban trees investigation](docs/map.png)
+
+**Save a copy** creates a separate MongoDB document in **My workspace**. Edit the copy without changing the library. Press `/` to search titles. **Export report** downloads a plain text file with the selected claim, its conclusion and all sources.
+
+## Start your own investigation
 
 1. Create a claim such as “The library opens on Sundays.” It starts as a draft.
 2. Add a source with a title, HTTP(S) link and optional notes. Choose Supports, Challenges or Context. The first source moves the claim into review.
@@ -27,13 +35,14 @@ No account or API keys are needed. By default the first launch downloads MongoDB
 
 ## Implementation
 
-- React and Vite render the workspace in `src/main.jsx`. The client uses fetch for JSON requests and derives status and totals from saved claims.
+- React and Vite render the workspace in `src/main.jsx`. The client uses `src/model.js` for requests, review status and report export. React renders the evidence map as SVG. The server and the browser read the same example catalog.
 - Node.js and Express serve the built client and REST API. `server/start.js` binds to loopback. `server/db.js` manages the MongoDB connection.
 - `server/app.js` defines the Mongoose schema and routes. Each claim embeds its sources so a source mutation and conclusion reset can be saved together. Optimistic concurrency detects overlapping document saves.
 
 | Endpoint | Operations |
 | --- | --- |
 | /api/claims | GET list, POST create |
+| /api/claims/examples/:key | POST a new copy of a built-in investigation |
 | /api/claims/:id | PATCH title or conclusion, DELETE claim |
 | /api/claims/:id/sources | POST evidence |
 | /api/claims/:id/sources/:sid | DELETE evidence |
@@ -44,14 +53,13 @@ Invalid input returns 400, missing records 404 and duplicate sources 409. The se
 
 Run `npm test` for Node test runner and Supertest integration checks against an isolated MongoDB process. The tests require a local MongoDB binary download on first use even when the app uses an external database. Use the walkthrough above for a manual browser check. Try adding the same URL with a different fragment and confirm that the source count stays unchanged.
 
-This is a single-user local tool without authentication. Keep it on localhost. It loads the full collection and is intended for small investigations. Sources are user supplied and their contents are never automatically verified. Correct a source by removing and re-adding it. There is no review history.
+This is a single-user local tool without authentication. Keep it on localhost. It loads the full collection and is intended for small investigations. Sources come from the library or the user and their contents are never automatically verified. Correct a source by removing and re-adding it. There is no review history.
+
+For the browser walkthrough, install Microsoft Edge, run `npm run build`, then `node smoke.mjs`. The script uses a disposable database.
 
 ## AI development experience
 
-Codex assisted with the initial implementation, tests and documentation. [Code0 activity log and prompts](CODE0.md) track the separate extension work. Code0 activities are pending independent verification and documentation.
-
-For a browser check, install Microsoft Edge, run npm run build and then node smoke.mjs. This uses a disposable database and regenerates docs/demo.png.
-
+Codex assisted with the implementation, redesign, tests and documentation. Code0 extension activities are pending. The [Code0 guide](CODE0.md) contains four proposed tasks and a place to record independent checks.
 
 ## Documentation index
 
