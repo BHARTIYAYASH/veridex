@@ -1,95 +1,95 @@
 # Veridex
 
-Veridex is a personal research workspace for checking a claim against multiple sources. It keeps conflicting evidence visible and records the reasoning behind a review. A human writes each conclusion. Source counts do not establish truth.
+**A MERN research workspace for tracing a conclusion back to its evidence.**
 
-![Mapped objections and linked research](docs/arguments.png)
+A study finds that tree-covered streets have cooler surfaces. Does that mean pedestrians breathe cooler air? The distinction matters. Veridex lets a researcher attach the original study to one point, raise the measurement objection, and cite a street-level study in response. When the evidence changes, the earlier conclusion stays available for comparison.
 
-## Research and fact-checking
+The name combines **verification** and **index**. Each point has a place in the argument and a path back to its sources.
 
-Open **Research → Find sources** to search Wikipedia, Crossref and Europe PMC together. Check the editable query before submitting it. **Check evidence** compares a short statement with saved notes, linked passages or web results. Open the publication to verify the match. A model suggestion is not a truth verdict.
+[Run locally](#run-locally) · [Try the example](#try-the-example) · [Architecture](#architecture) · [Tests](#testing-and-debugging) · [AI development experience](#ai-development-experience)
 
-For document analysis, save a claim, choose **Argument map → Extract points**, and import a PDF, Word document, TXT or Markdown file. Review sentences, rank by relevance, select passages and analyze them before saving. The original file is not stored.
+![Veridex showing a claim about urban trees, its counterclaim, a rebuttal and the points that need review](docs/arguments.png)
 
-No paid keys are needed. MiniLM and MobileBERT run on the local Node CPU. First use downloads model files. Run `npm run check:ai` to prepare them before a demo. The [research guide](docs/RESEARCH.md) covers privacy, limits, providers and tests.
-
-![Research workspace](docs/research.png)
-
-## Try the argument map
-
-Open **Example library**, choose the urban tree study, and select **Argument map**. Point 1 cites a satellite study. Its counterclaim asks whether cooler surfaces mean cooler air. The rebuttal cites a separate street-level study. Select a citation to inspect its source. The open nighttime objection shows where the argument still needs work.
-
-1. Save a copy, then open **Argument map** in the saved investigation.
-2. Choose **Extract points**. Paste text or load a UTF-8 text or Markdown file. Select a source and review the suggested roles before adding sentences. Only chosen passages and your edits are stored.
-3. Use **Reply** to answer a counterclaim. A rebuttal must point to a counterclaim. Inspect missing citations and possible reasoning errors in **Review checks**.
-4. Save a conclusion. A later change to a point or source reopens the review. Use **History** to compare prior decisions and start a new draft.
-5. Export a text report with numbered arguments, original excerpts, linked references and open checks.
-
-[Evidence workspace](docs/demo.png) · [Source map](docs/map.png) · [Mobile argument map](docs/arguments-mobile.png) · [Assessment checklist](docs/ASSESSMENT.md)
+[Evidence list](docs/demo.png) · [Source map](docs/map.png) · [Research results](docs/research.png) · [Mobile view](docs/arguments-mobile.png)
 
 ## Run locally
 
-Use Node.js 24 with npm. From the repository root run the following commands.
+Use **Node.js 24** and npm. Run these commands from the root of a fresh clone.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open [the workspace](http://127.0.0.1:4178). The dev command builds the React client and starts Express. Restart it after editing the client. Alternatively run `npm run build` then `npm start`. Stop with Ctrl+C.
+Open [http://127.0.0.1:4178](http://127.0.0.1:4178). The first launch downloads MongoDB 7.0.30 and starts it locally. Allow time for the download. No database account, paid API key or separate MongoDB installation is required.
 
-No account or API keys are needed. By default the first launch downloads MongoDB 7.0.30 into `.cache/` and starts a local MongoDB process with persistent WiredTiger data in `.data/`. Allow network access for the download. To use an existing MongoDB instead, copy `.env.example` to `.env`, uncomment `MONGODB_URI` and set a connection string including the database name. Set `PORT` to change the HTTP port. Keep credentials out of Git.
+- **Storage.** MongoDB persists data in `.data/`. Downloaded binaries and model files live in `.cache/`. Git ignores both directories.
+- **Configuration.** To use an existing MongoDB database, copy [.env.example](.env.example) to `.env` and set `MONGODB_URI` with a database name. Set `PORT` to change the port.
+- **Restart.** Press Ctrl+C to stop. Run `npm start` to reuse the built client. After frontend edits, run `npm run dev` to rebuild and restart.
+- **Optional models.** Run `npm run check:ai` while online to download and test the two local models before a demo. The core review workflow works without them.
 
-## Explore a sample
+See the [Windows setup and troubleshooting guide](docs/RUNBOOK.md) for startup issues.
 
-An empty database opens the read-only **Example library**. The first investigation compares six sources on urban trees and summer temperatures. Open any source for its notes, or switch to the map and select a branch. The category labels reflect editorial judgments.
+## Try the example
 
-![Evidence map for the urban trees investigation](docs/map.png)
+An empty database opens the read-only **Example library**. Select **Urban trees reduce summer temperatures in cities** and choose **Save a copy**. You can edit the copy without changing the original.
 
-**Save a copy** creates a separate MongoDB document in **My workspace**. Edit the copy without changing the library. Press `/` to search titles. **Export report** downloads a plain text file with the selected claim, its conclusion and all sources.
+1. **Inspect the evidence.** Switch from List to Map. Open a source to see its publication link, notes and the points that cite it.
+2. **Test the reasoning.** Open Argument map and follow the objection about surface versus air temperature. Select an unanswered objection under Review checks. Choose Reply and link a relevant source.
+3. **Investigate further.** Open Research. Edit the query and select Find sources. Inspect a publication before adding it. Check evidence compares the statement with saved excerpts or search snippets.
+4. **Record a decision.** Save a conclusion with Review claim. Edit a cited source and change its note. The claim returns to In review, its citation remains linked, and History retains the previous conclusion.
+5. **Export the result.** Export report downloads a text file containing the current conclusion, numbered arguments, passages, references and remaining review checks.
 
-## Start your own investigation
+To investigate your own material, choose **New claim → Argument map → Extract points**. Paste text or import PDF, DOCX, DOC, TXT or Markdown. Rank sentences by relevance, select passages and review the suggested roles before saving. Veridex preserves the selected excerpts alongside your interpretation.
 
-1. Create a claim such as “The library opens on Sundays.” It starts as a draft.
-2. Add a source with a title, HTTP(S) link and optional notes. Choose Supports, Challenges or Context. The first source moves the claim into review.
-3. Add a conflicting source. Switch between the evidence list and map to compare the accounts.
-4. Record a conclusion using Review claim. Filter by Reviewed, search for the title and refresh to verify persistence.
-5. Edit the claim or change its evidence. Veridex moves the previous conclusion into History so you can revisit the decision. Deleting a claim removes all embedded evidence.
+[Two-minute demo](docs/DEMO.md) · [Document and research guide](docs/RESEARCH.md)
 
-## Implementation
+## Architecture
 
-- React and Vite render the workspace in `src/main.jsx`. The client uses `src/model.js` for requests, review status and report export. React renders the evidence map as SVG. The server and the browser read the same example catalog.
-- Node.js and Express serve the built client and REST API. `server/start.js` binds to loopback. `server/db.js` manages the MongoDB connection.
-- `server/app.js` mounts the routes. `server/claim.js` defines the Mongoose schemas. Each claim embeds its sources so a source mutation and conclusion reset can be saved together. Optimistic concurrency detects overlapping document saves.
+| Layer | Technology | Responsibility |
+| --- | --- | --- |
+| Client | React 19, Vite, JavaScript, CSS, SVG | Claim library, source comparison, argument tree, document preview and review history |
+| API | Node.js 24, Express 5 | Validate requests, enforce reply and citation rules, and query public research providers |
+| Storage | MongoDB, Mongoose | Save each investigation with its sources, points and prior conclusions |
+| Local analysis | Transformers.js, MiniLM, MobileBERT | Rank related text and suggest whether passages support or challenge a statement |
+| Verification | Node test runner, Supertest, Playwright | Exercise the API against a temporary database and test the built app in Edge |
 
-| Endpoint | Operations |
+**Why embed evidence in a claim?** A correction can update a source and archive the old conclusion in one MongoDB write. Points refer to stable source IDs, so correcting a title preserves its citations. The trade-off is that the application loads entire investigations. This fits small personal collections.
+
+The API rejects circular replies, references to another claim’s sources and duplicate normalized URLs within a claim. A malformed batch of points leaves the investigation unchanged.
+
+[Architecture diagrams and trade-offs](docs/ARCHITECTURE.md) · [API reference](docs/API.md) · [Source guide](docs/FILES.md)
+
+## Testing and debugging
+
+| Command | What it verifies |
 | --- | --- |
-| /api/claims | GET list, POST create |
-| /api/claims/examples/:key | POST a new copy of a built-in investigation |
-| /api/claims/:id | PATCH title or conclusion, DELETE claim |
-| /api/claims/:id/sources | POST evidence |
-| /api/claims/:id/sources/:sid | PUT a correction or DELETE evidence |
-| /api/claims/:id/points | POST a batch of points |
-| /api/claims/:id/points/:pid | PUT a point or DELETE a leaf |
+| `npm test` | API and database behavior, sentence extraction, report structure and provider failure handling |
+| `npm run verify` | Production build, automated suite and core browser workflow |
+| `npm run verify:research` | Production build, local inference, document extraction, live research and saving a result |
 
-Invalid input returns 400, missing records 404 and duplicate sources 409. The server normalizes URLs and strips fragments before comparison within a claim.
+The browser checks require Microsoft Edge. Tests use temporary MongoDB instances and ignore the application database URI. Live research needs an internet connection. [Testing guide](docs/TESTING.md)
 
-## Testing and limitations
-
-Run `npm test` for Node test runner and Supertest integration checks against an isolated MongoDB process. The tests require a local MongoDB binary download on first use even when the app uses an external database. Use the walkthrough above for a manual browser check. Try adding the same URL with a different fragment and confirm that the source count stays unchanged.
-
-This is a single-user local tool without authentication. Keep it on localhost. It loads the full collection and is intended for small investigations. Sources come from the library or the user and their contents are never automatically verified. Open a source and choose Edit source to correct it without losing citations. History preserves the last 20 prior conclusions per claim. It cannot reconstruct past source lists or restore deleted claims. English keyword cues and optional local AI can both misclassify sentences. The evidence check compares text rather than validating entire publications. Scanned PDFs require separate OCR.
-
-For the browser walkthrough, install Microsoft Edge, run `npm run build`, then `node smoke.mjs`. The script uses a disposable database.
+A regression test covers source corrections. Deleting and re-adding a source would detach its citations. Editing it in place preserves its ID. The [integration tests](tests/api.test.js) verify that a real correction archives the review, a duplicate URL is rejected and resubmitting unchanged fields keeps the review intact.
 
 ## AI development experience
 
-Codex assisted with the implementation, redesign, tests and documentation. Code0 extension activities are pending. The [Code0 guide](CODE0.md) contains four proposed tasks and a place to record independent checks.
+**Codex** assisted with implementation, debugging and testing. The following checks are reproducible from the repository.
 
-## Documentation index
+| Development activity | How Codex helped | Verification and outcome |
+| --- | --- | --- |
+| Evidence and review history | Implemented linked citations and prior conclusions | API tests confirm that edits preserve citation IDs and history retains the latest 20 earlier conclusions. |
+| Argument mapping | Implemented nested objections, rebuttals and review checks | Tests reject cycles and invalid parents. The browser workflow verifies an objection closes after a rebuttal. |
+| Document analysis | Integrated local text extraction and model inference | The research workflow imports document fixtures and exercises ranking and classification. |
+| Search reliability | Combined public search providers and handled partial failures | Provider tests simulate unavailable services and check that successful results remain usable. |
 
-Start with the [project planner](docs/PLAN.md). It connects the guides to the files and lists the checks for each stage.
+**Code0 status.** The required VS Code extension activities are pending. The table above records direct Codex assistance. [CODE0.md](CODE0.md) contains the planned extension tasks and a log for independently verified outcomes.
 
-- [Installation and troubleshooting](docs/RUNBOOK.md) and [demo and interview questions](docs/DEMO.md)
-- [Architecture and trade-offs](docs/ARCHITECTURE.md) and [file and function map](docs/FILES.md)
-- [API reference](docs/API.md) and [testing guide](docs/TESTING.md)
-- [Security review](docs/SECURITY.md) and [submission checklist](docs/SUBMISSION.md)
+## Limitations and privacy
+
+- This is a single-user application without authentication. Keep the server on localhost.
+- Find sources sends the submitted query to Wikipedia, Crossref and Europe PMC. Keep private text out of the query. Analysis runs locally. Opening a publication contacts its website.
+- Relevance and agreement are different. A highly relevant study can contradict the claim. The English-language models can misread context, and snippets may omit important qualifications. The reviewer writes the conclusion.
+- Scanned PDFs require OCR before import. History records prior conclusions only. It does not preserve document snapshots. Deleting a claim removes its history.
+
+[Security review](docs/SECURITY.md) · [Assessment checklist](docs/ASSESSMENT.md)
