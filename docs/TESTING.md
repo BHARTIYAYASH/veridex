@@ -5,11 +5,11 @@ Run `npm ci` and `npm test` from the repository root. The Node test runner uses 
 | Workflow | Verification | Expected result |
 | --- | --- | --- |
 | Claim lifecycle | Automated API | Trim title, edit, list, delete, retry deletion. The database is empty and the retry returns 404. |
-| Review | Automated API | Reject conclusions without evidence. Adding or removing a source clears a prior conclusion. |
+| Review | Automated API | Reject conclusions without evidence. Adding or removing a source archives a prior conclusion. |
 | Duplicate sources | Automated API | Host case and fragment differences yield 409 within one claim. Another claim can reuse the URL. |
 | Validation | Automated API | Bad IDs, invalid titles, disallowed URLs and unknown evidence kinds return 400 without altering stored data. |
 | Example copies | Automated API | Check catalog content, new IDs and rejection of unknown keys. |
-| Report | Manual | Export a claim and compare the downloaded text with the title, conclusion and complete source list. |
+| Report | Automated text and download checks plus manual review | Export a claim and compare the downloaded text with the title, conclusion and complete source list. |
 | Library | Manual | Create two claims, add evidence to one and review it. Search and filter by status, then clear filters and check counts. |
 | Evidence map | Manual | Add one source per kind. Switch views and compare titles and links. |
 | Persistence | Manual | Restart the app and reload the page. Saved claims and sources should remain. |
@@ -19,6 +19,20 @@ For manual checks run `npm run dev`, open the URL printed by the server and use 
 The API suite does not establish browser accessibility, behavior under load, or persistence across production restarts. URLs are checked for syntax only. A source's credibility is up to the reviewer.
 
 
+## Argument and review checks
+
+Run `npm test` for the database cases and the isolated parser, outline and report tests. Run `npm run build` then `node smoke.mjs` for the browser workflow. A successful run regenerates the screenshots under docs.
+
+| Regression | Expected result |
+| --- | --- |
+| Fixing a citation used to require deleting it | Edit a source title from a point. Every reference updates without changing the source ID. |
+| Losing the prior decision when new evidence arrives | Remove a source after review. The conclusion moves into History. Use as draft restores it to the editor. |
+| A copied study might refer to the original IDs | Each copy has its own parent and source IDs. |
+| Removing a parent could leave dangling replies | The UI disables deletion. The server returns 409 until replies move or are removed. |
+| A malformed item might leave a partial batch | A 400 response leaves the entire document and active conclusion unchanged. |
+| Automatic role suggestions can misread a passage | Load a Markdown file. Edit a suggested point and reload. Its original sentence remains visible. |
+| An unanswered counterclaim needs a specific reply | Add a rebuttal under that counterclaim and check the unanswered count drops. |
+
 ## Additional automated checks
 
-The local browser boundary test checks host and origin rejection, security headers, malformed JSON, the 16 KiB limit and object input. See SECURITY.md. Run npm run build and node smoke.mjs to exercise the React workflow in headless Microsoft Edge.
+The local browser boundary test checks host and origin rejection, security headers, malformed JSON, the default 16 KiB limit and object input. See SECURITY.md. Run npm run build and node smoke.mjs to exercise the React workflow in headless Microsoft Edge.

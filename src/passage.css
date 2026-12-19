@@ -1,0 +1,41 @@
+.editor.passage {
+  width: min(640px, calc(100vw - 28px));
+}
+.passage form {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 13px;
+}
+.passage .passage-list {
+  max-height: 40dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-block: 1px solid var(--line);
+}
+.passage .passage-row {
+  padding: 14px 6px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.passage .passage-row + .passage-row {
+  border-top: 1px solid var(--line);
+}
+.passage .passage-choice {
+  grid-template-columns: 20px minmax(0, 1fr);
+  cursor: pointer;
+  font-size: 15px;
+}
+.passage .passage-choice input {
+  margin: 2px 0 0;
+  height: 17px;
+  width: 17px;
+  accent-color: var(--green);
+}
+.passage p,
+.passage .editor-foot span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.passage .editor-foot span {
+  margin-right: auto;
+}

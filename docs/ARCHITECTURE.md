@@ -10,22 +10,30 @@ If the initial GET returns an empty list, React shows the read-only catalog in `
 
 1. React loads the workspace with GET /api/claims. The database sorts records by most recently updated. Search, status filtering and counts run in the browser.
 2. On a saved claim, choose Add evidence. The editor collects a title, URL, relationship and optional note. The browser serializes the form to JSON and sends POST /api/claims/:id/sources.
-3. Express limits JSON bodies to 16 KB. Middleware validates the identifier, loads the claim and makes it available to the route. Bad identifiers return 400 and absent claims return 404.
+3. Express accepts 16 KiB of JSON by default and 128 KiB for batch point creation. Middleware validates the identifier, loads the claim and makes it available to the route. Bad identifiers return 400 and absent claims return 404.
 4. The route checks required text, parses a web URL, rejects embedded credentials and removes the fragment. It compares the normalized link against this claim’s existing evidence. A repeated link returns 409. Query strings remain significant, so tracking parameters can produce apparent duplicates.
 5. The route appends an embedded source and clears the conclusion. Mongoose validates lengths and permitted categories before saving. MongoDB applies the document write atomically, so readers see the evidence and review state change together.
 6. Express returns the updated claim with 201. React incorporates the server response and recalculates status. On failure the UI shows a message. Reloading fetches the stored version again.
 
 ## State and ownership
 
-A claim owns its title, conclusion, timestamps and source array. Each source has its own identifier for deletion. Removing a claim removes the array with it. There are no separate user, session or audit collections.
+A claim owns its title, conclusion, timestamps, sources, points and prior conclusions. Each source has its own identifier for deletion. Removing a claim removes the array with it. There are no separate user, session or audit collections.
 
-| Evidence | Conclusion | Display status |
+| Sources or points | Conclusion | Display status |
 | --- | --- | --- |
 | Empty | Empty | Draft |
 | Present | Empty | In review |
 | Present | Nonempty | Reviewed |
 
-A conclusion requires evidence. Clearing a conclusion reopens review. Saving a title or changing evidence discards the old conclusion. Removing the last source returns the claim to Draft. There is no undo. A future revision log could preserve prior decisions.
+A conclusion requires evidence. Clearing a conclusion reopens review. Changing a title, source or argument archives any active conclusion and reopens review. A claim returns to Draft only when both sources and points are empty. The most recent 20 earlier conclusions retain their title, reason and archival time. Use as draft prefills the review editor without changing the database.
+
+## Reasoning and provenance
+
+Points are embedded in the claim as a flat list. A parent ID represents a reply. Source IDs link several points to one source without copying it. The server validates links within the same claim and rejects cycles and parent deletion while replies exist. Removing a source updates all affected references in the same document. Excerpts remain available. The example-copy routine assigns fresh identifiers and translates every internal link.
+
+The outline traverses this list in parent-first order and assigns display numbers. Numbers can change after edits. Persisted IDs stay stable. The tree, review checks and report use the same traversal. A counterclaim counts as answered only when it has a direct rebuttal. This records the presence of a response, not its quality. A user must confirm possible fallacies.
+
+The browser uses sentence segmentation and small English keyword rules. This avoids API keys and sending raw files to a model. It misses implicit objections and can suggest wrong labels, so the user selects and edits each point before saving.
 
 ## Decisions and alternatives
 

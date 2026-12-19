@@ -1,28 +1,10 @@
 import express from "express";
 import mongoose from "mongoose";
 import { examples } from "../src/catalog.js";
-const { Schema } = mongoose;
-const field = (maxlength) => ({
-  type: String,
-  required: true,
-  trim: true,
-  maxlength,
-});
-const evidence = new Schema({
-  title: field(140),
-  url: field(1500),
-  kind: { ...field(20), enum: ["Supports", "Challenges", "Context"] },
-  note: { type: String, maxlength: 600, trim: true },
-});
-const schema = new Schema(
-  {
-    title: field(180),
-    conclusion: { type: String, default: "", trim: true, maxlength: 1000 },
-    sources: [evidence],
-  },
-  { timestamps: true, optimisticConcurrency: true },
-);
-export const Claim = mongoose.model("Claim", schema);
+import { Claim, copyExample } from "./claim.js";
+import { points } from "./points.js";
+import { check, read } from "./validation.js";
+export { Claim };
 export const app = express();
 app.disable("x-powered-by");
 app.use((req, res, next) => {
@@ -44,18 +26,8 @@ app.use((req, res, next) => {
   }
   next();
 });
+app.post("/api/claims/:id/points", express.json({ limit: "128kb" }));
 app.use(express.json({ limit: "16kb" }));
-function check(ok, message, status = 400) {
-  if (!ok) throw Object.assign(new Error(message), { status });
-}
-function read(body, key, optional = false) {
-  const value = body?.[key] ?? "";
-  check(
-    typeof value === "string" && (optional || value.trim()),
-    "Enter a valid " + key + ".",
-  );
-  return value.trim();
-}
 app.get("/api/claims", async (req, res) =>
   res.json(await Claim.find().sort({ updatedAt: -1 })),
 );
@@ -65,17 +37,7 @@ app.post("/api/claims", async (req, res) =>
 app.post("/api/claims/examples/:key", async (req, res) => {
   const example = examples.find((item) => item._id === req.params.key);
   check(example, "Example not found.", 404);
-  const claim = await Claim.create({
-    title: example.title,
-    conclusion: example.conclusion,
-    sources: example.sources.map(({ title, url, kind, note }) => ({
-      title,
-      url,
-      kind,
-      note,
-    })),
-  });
-  res.status(201).json(claim);
+  res.status(201).json(await copyExample(example));
 });
 app.use("/api/claims/:id", async (req, res, next) => {
   check(mongoose.isObjectIdOrHexString(req.params.id), "Invalid claim ID.");
@@ -83,6 +45,7 @@ app.use("/api/claims/:id", async (req, res, next) => {
   check(req.claim, "Claim not found.", 404);
   next();
 });
+app.use("/api/claims/:id/points", points);
 app.patch("/api/claims/:id", async (req, res) => {
   const c = req.claim;
   const keys = Object.keys(req.body ?? {});
@@ -93,11 +56,16 @@ app.patch("/api/claims/:id", async (req, res) => {
     "Send exactly one string field: title or conclusion.",
   );
   if (keys[0] === "title") {
-    c.title = read(req.body, "title");
-    c.conclusion = "";
+    const title = read(req.body, "title");
+    if (title !== c.title) c.changeReview("Claim edited");
+    c.title = title;
   } else {
-    c.conclusion = read(req.body, "conclusion", true);
-    check(!c.conclusion || c.sources.length, "Add evidence before reviewing.");
+    const conclusion = read(req.body, "conclusion", true);
+    check(!conclusion || c.sources.length, "Add evidence before reviewing.");
+    c.changeReview(
+      conclusion ? "Review updated" : "Review reopened",
+      conclusion,
+    );
   }
   res.json(await c.save());
 });
@@ -105,9 +73,8 @@ app.delete("/api/claims/:id", async (req, res) => {
   await req.claim.deleteOne();
   res.sendStatus(204);
 });
-app.post("/api/claims/:id/sources", async (req, res) => {
-  const c = req.claim;
-  const raw = read(req.body, "url");
+function sourceFields(claim, body, editing) {
+  const raw = read(body, "url");
   check(
     /^https?:\/\//i.test(raw) && URL.canParse(raw),
     "Enter an HTTP or HTTPS URL.",
@@ -115,22 +82,44 @@ app.post("/api/claims/:id/sources", async (req, res) => {
   const u = new URL(raw);
   check(!u.username && !u.password, "Remove credentials from URL.");
   u.hash = "";
-  check(!c.sources.some((s) => s.url === u.href), "Source already added.", 409);
-  c.sources.push({
-    title: read(req.body, "title"),
-    kind: read(req.body, "kind"),
-    note: read(req.body, "note", true),
+  check(
+    !claim.sources.some((s) => s !== editing && s.url === u.href),
+    "Source already added.",
+    409,
+  );
+  return {
+    title: read(body, "title"),
+    kind: read(body, "kind"),
+    note: read(body, "note", true),
     url: u.href,
-  });
-  c.conclusion = "";
+  };
+}
+app.put("/api/claims/:id/sources/:sid", async (req, res) => {
+  const c = req.claim;
+  const item = c.sources.id(req.params.sid);
+  check(item, "Source not found.", 404);
+  const fields = sourceFields(c, req.body, item);
+  if (Object.entries(fields).some(([key, value]) => item[key] !== value)) {
+    item.set(fields);
+    c.changeReview("Source corrected");
+  }
+  res.json(await c.save());
+});
+app.post("/api/claims/:id/sources", async (req, res) => {
+  const c = req.claim;
+  c.sources.push(sourceFields(c, req.body));
+  c.changeReview("Source added");
   res.status(201).json(await c.save());
 });
 app.delete("/api/claims/:id/sources/:sid", async (req, res) => {
   const c = req.claim;
   const item = c.sources.id(req.params.sid);
   check(item, "Source not found.", 404);
+  for (const point of c.points) {
+    if (point.sourceIds.includes(item._id)) point.sourceIds.pull(item._id);
+  }
   item.deleteOne();
-  c.conclusion = "";
+  c.changeReview("Source removed");
   res.json(await c.save());
 });
 app.use("/api", (req, res) =>

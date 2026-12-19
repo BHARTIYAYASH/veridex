@@ -13,7 +13,8 @@ try {
   browser = await chromium.launch({ channel: "msedge" });
   const p = await browser.newPage({ viewport: { width: 1440, height: 1050 } });
   p.setDefaultTimeout(25000);
-  p.on("pageerror", (error) => console.error(error.message));
+  const errors = [];
+  p.on("pageerror", (error) => errors.push(error.message));
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
   const fill = (name, value) => p.locator('[name="' + name + '"]').fill(value);
   const save = async () => {
@@ -45,7 +46,9 @@ try {
   await expect(p.getByText("No matching claims")).toBeVisible();
   await search.fill("");
   await click("Filter Supports");
+  await expect(p.locator(".source-list article")).toHaveCount(3);
   await click("Filter Supports");
+  await expect(p.locator(".source-list article")).toHaveCount(6);
   await click("Map view");
   await shot("map");
   await click("List view");
@@ -54,6 +57,66 @@ try {
   expect(await (await download).failure()).toBeNull();
   await click("Save a copy");
   await expect(p.getByRole("button", { name: "Claim actions" })).toBeVisible();
+  const dialog = p.getByRole("dialog");
+  const closed = () => expect(dialog).toHaveCount(0);
+  await p.getByRole("button", { name: /^Argument map/ }).click();
+  await expect(p.locator(".tree li")).toHaveCount(5);
+  await expect(p.getByRole("status")).toHaveCount(0);
+  await shot("arguments");
+  await p.setViewportSize({ width: 390, height: 844 });
+  await shot("arguments-mobile");
+  await p.setViewportSize({ width: 1440, height: 1050 });
+  await p.locator(".refs button").first().click();
+  await expect(dialog.getByText("Cited by")).toBeVisible();
+  await click("Edit source");
+  await fill("title", "Corrected canopy study");
+  await save();
+  await expect(p.locator(".refs button").first()).toContainText(
+    "Corrected canopy study",
+  );
+  await click("Reply to point 2");
+  await expect(dialog.locator("[name=kind]")).toHaveValue("Rebuttal");
+  await fill("text", "Check nighttime cooling separately.");
+  await dialog.getByRole("checkbox").first().check();
+  await click("Save point");
+  await closed();
+  await expect(p.locator(".tree li")).toHaveCount(6);
+  await expect(
+    p
+      .locator(".checks")
+      .getByText("Unanswered objections")
+      .locator("..")
+      .locator("b"),
+  ).toHaveText("0");
+  await click("Edit point 2.1");
+  await fill("text", "Measure overnight heat separately.");
+  await click("Save point");
+  await closed();
+  await click("Extract points");
+  await dialog.locator("input[type=file]").setInputFiles({
+    name: "research.md",
+    mimeType: "text/markdown",
+    buffer: Buffer.from("Trees cast shade. However, humidity also matters."),
+  });
+  await expect(dialog.getByLabel("Passage", { exact: true })).toHaveValue(
+    /humidity/,
+  );
+  await dialog.getByLabel("Link to source").selectOption({ index: 1 });
+  await click("Review sentences");
+  await dialog.getByLabel("Select sentence 2").check();
+  await expect(dialog.getByLabel("Kind 2")).toHaveValue("Counterclaim");
+  await dialog.getByLabel("Point 2").fill("Humidity may change comfort.");
+  await click("Add points");
+  await closed();
+  await p.reload();
+  await p.getByRole("button", { name: /^Argument map/ }).click();
+  await expect(p.getByText("Measure overnight heat separately.")).toBeVisible();
+  await expect(p.getByText("Humidity may change comfort.")).toBeVisible();
+  await expect(p.getByText("However, humidity also matters.")).toBeVisible();
+  await click("Delete point 3");
+  await dialog.getByRole("button", { name: "Delete point" }).click();
+  await closed();
+  await expect(p.locator(".tree li")).toHaveCount(6);
   await click("New claim");
   const title = "Hybrid work improves team productivity";
   await fill("title", title);
@@ -101,6 +164,16 @@ try {
   await expect(p.getByText("Delivery improved", { exact: false })).toHaveCount(
     0,
   );
+  await click("History");
+  await expect(
+    p.getByText("Delivery improved", { exact: false }),
+  ).toBeVisible();
+  await click("Use as draft");
+  await expect(dialog.locator("textarea")).toHaveValue(/Delivery improved/);
+  await save();
+  await expect(p.locator(".decision").first()).toContainText(
+    "Delivery improved",
+  );
   await click("Claim actions");
   await click("Delete claim");
   await p
@@ -108,6 +181,7 @@ try {
     .getByRole("button", { name: "Delete claim", exact: true })
     .click();
   await expect(p.getByText(title, { exact: false })).toHaveCount(0);
+  expect(errors).toEqual([]);
   console.log("Browser workflow passed");
 } finally {
   await browser?.close();

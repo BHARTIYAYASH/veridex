@@ -10,6 +10,14 @@ Use the [Windows runbook](RUNBOOK.md) to launch Veridex. Start in **Example libr
 
 ![Example evidence map](map.png)
 
+## Demonstrate what changed after review
+
+1. Open the urban trees example and save a copy. Open **Argument map**. Choose section 2 under unanswered objections.
+2. Reply with a rebuttal and cite a source. Explain why an answer can still be weak even when the open count reaches zero.
+3. Select **Extract points**. Paste “The street was cooler. However, the comparison omitted humidity.” Select the second sentence, refine its wording and keep the original text beside it.
+4. Save a conclusion, then open a cited source and correct its note. Show how the source stays linked and the earlier decision moves to **History**.
+5. Export the report. Walk from an objection to the numbered reference. Explain why the app leaves the final judgment to the reviewer.
+
 ## Interview FAQ
 
 **Why embed sources in a claim?** The workspace reads them together. A single MongoDB document update can change the evidence and clear the conclusion together. Large investigations would need a different storage strategy.

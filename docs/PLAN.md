@@ -14,7 +14,7 @@ Start in [README](../README.md). Follow this sequence when inheriting the projec
 
 ## Scope decisions
 
-The first release solves one problem for one researcher. A claim has a title, evidence and a human conclusion. There is no automatic truth score. Status follows saved data. Changes can erase the current conclusion. Copy any important reasoning elsewhere before editing.
+The first release solves one problem for one researcher. A claim has a title, evidence and a human conclusion. There is no automatic truth score. Status follows saved data. Changes archive the current conclusion. Export important reports separately before deleting an investigation.
 
-Keep the first release local. Prioritize preserving earlier decisions in a revision history if the workflow grows. For shared use, design accounts and per-record access checks before hosting. For large collections, move search and paging to the API before adding more dashboard statistics. Each change needs its own test for unauthorized access, history retention or page consistency as appropriate.
+Keep the first release local. History keeps the latest 20 prior conclusions. Full document snapshots would be a separate feature. For shared use, design accounts and per-record access checks before hosting. For large collections, move search and paging to the API before adding more dashboard statistics. Each change needs its own test for unauthorized access, history retention or page consistency as appropriate.
 

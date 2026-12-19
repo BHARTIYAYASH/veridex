@@ -11,7 +11,7 @@ These are planned activities. No Code0 use is claimed yet. Complete three to fiv
 
 ## 1. Understand the review workflow
 
-> In this Veridex MERN workspace, inspect src/main.jsx, src/model.js and server/app.js. Trace creating a claim, adding evidence, saving a conclusion and deleting evidence from React through Express to MongoDB. Identify where status is derived and where conclusions are cleared. Give file and function references and one possible edge case. Do not edit files.
+> In this Veridex MERN workspace, inspect src/main.jsx, src/model.js, server/app.js, server/claim.js and server/points.js. Trace creating a claim, adding evidence, saving a conclusion and deleting evidence from React through Express to MongoDB. Identify where status is derived and how the earlier conclusion is archived and citations are detached. Give file and function references and one possible edge case. Do not edit files.
 
 Verify by tracing the code yourself. Use browser Network tools to compare the PATCH and DELETE responses with the screen after refresh. Explain the status changes in your own words.
 

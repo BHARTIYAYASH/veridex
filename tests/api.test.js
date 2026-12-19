@@ -155,3 +155,185 @@ test("local browser boundary and malformed requests", async () => {
     .expect(400);
   assert.deepEqual((await api.get("/api/claims")).body, list.body);
 });
+
+const point = {
+  kind: "Support",
+  text: "Observed cooling",
+  parentId: null,
+  sourceIds: [],
+};
+const addPoints = (...points) => api.post(path + "/points").send({ points });
+const review = (conclusion) => api.patch(path).send({ conclusion }).expect(200);
+const cite = async () =>
+  (
+    await api
+      .post(path + "/sources")
+      .send(source)
+      .expect(201)
+  ).body.sources[0]._id;
+
+test("a malformed point rejects the whole batch without reopening review", async () => {
+  const id = await cite();
+  await review("Keep");
+  const before = await api.get(root).expect(200);
+  await addPoints().expect(400);
+  await addPoints(...Array(13).fill(point)).expect(400);
+  for (const invalid of [
+    { text: " " },
+    { text: "x".repeat(501) },
+    { excerpt: "x".repeat(1001) },
+    { kind: "Rebuttal" },
+    { kind: "Unknown" },
+    { parentId: id },
+    { sourceIds: [id, id] },
+    { sourceIds: [before.body[0]._id] },
+  ]) {
+    await addPoints(point, { ...point, ...invalid }).expect(400);
+  }
+  assert.deepEqual((await api.get(root)).body, before.body);
+  const batch = Array.from({ length: 12 }, (_, i) => ({
+    ...point,
+    text: "Observation " + i,
+  }));
+  assert.equal((await addPoints(...batch).expect(201)).body.points.length, 12);
+});
+
+test("replies prevent cycles, orphaned children and invalid rebuttals", async () => {
+  const counter = { ...point, kind: "Counterclaim" };
+  const parent = (await addPoints(counter).expect(201)).body.points[0]._id;
+  const rebuttal = { ...point, kind: "Rebuttal", parentId: parent };
+  const child = (await addPoints(rebuttal).expect(201)).body.points.find(
+    (p) => p.parentId === parent,
+  )._id;
+  const url = path + "/points/" + parent;
+  await api.delete(url).expect(409);
+  await api.put(url).send(point).expect(400);
+  await api
+    .put(url)
+    .send({ ...counter, parentId: child })
+    .expect(409);
+  await api
+    .put(url)
+    .send({ ...counter, parentId: parent })
+    .expect(409);
+  await addPoints({ ...rebuttal, parentId: child }).expect(400);
+  const removed = await api.delete(path + "/points/" + child).expect(200);
+  assert.deepEqual(
+    removed.body.points.map((p) => p._id),
+    [parent],
+  );
+  await api.delete(url).expect(200);
+  await api.delete(url).expect(404);
+  await api.put(url).send(point).expect(404);
+});
+
+test("changes preserve reviewed conclusions and source deletion detaches citations", async () => {
+  const id = await cite();
+  const cited = { ...point, sourceIds: [id], excerpt: "Cooling was observed." };
+  await review("Original");
+  const created = await addPoints(cited).expect(201);
+  assert.equal(created.body.conclusion, "");
+  const url = path + "/points/" + created.body.points[0]._id;
+  await review("Added");
+  const edited = await api
+    .put(url)
+    .send({ ...cited, kind: "Fallacy" })
+    .expect(200);
+  assert.equal(edited.body.points[0].kind, "Fallacy");
+  assert.equal(edited.body.conclusion, "");
+  await review("Edited");
+  const detached = await api.delete(path + "/sources/" + id).expect(200);
+  assert.deepEqual(detached.body.points[0].sourceIds, []);
+  assert.equal(detached.body.conclusion, "");
+  await cite();
+  await review("Detached");
+  const deleted = await api.delete(url).expect(200);
+  assert.equal(deleted.body.conclusion, "");
+  assert.deepEqual(deleted.body.history.map((h) => h.conclusion).sort(), [
+    "Added",
+    "Detached",
+    "Edited",
+    "Original",
+  ]);
+});
+
+test("history retains the last twenty prior reviews across replacement, reopening and rename", async () => {
+  await cite();
+  for (let i = 0; i <= 20; i++) await review(String(i));
+  await review("");
+  await review("Final");
+  const unchanged = await api
+    .patch(path)
+    .send({ title: "First claim" })
+    .expect(200);
+  assert.equal(unchanged.body.conclusion, "Final");
+  const { body } = await api.patch(path).send({ title: "Renamed" }).expect(200);
+  assert.equal(body.conclusion, "");
+  const expected = Array.from({ length: 19 }, (_, i) => String(i + 2));
+  assert.deepEqual(
+    body.history.map((h) => h.conclusion).sort(),
+    [...expected, "Final"].sort(),
+  );
+  for (const entry of body.history) {
+    assert.equal(entry.title, "First claim");
+    assert.match(entry._id, /^[a-f0-9]{24}$/);
+    assert.ok(entry.reason);
+    assert.ok(Number.isFinite(Date.parse(entry.at)));
+  }
+});
+
+test("copied example points reference the copy's own parents and sources", async () => {
+  const example = examples.find((e) => e.points?.some((p) => p.parentId));
+  assert.ok(example);
+  const { body } = await api
+    .post(root + "/examples/" + example._id)
+    .expect(201);
+  assert.equal(body.points.length, example.points.length);
+  const ids = new Map(
+    example.points.map((p, i) => [p._id, body.points[i]._id]),
+  );
+  const sources = new Map(
+    example.sources.map((s, i) => [s._id, body.sources[i]._id]),
+  );
+  for (const [i, p] of example.points.entries()) {
+    const saved = body.points[i];
+    assert.match(saved._id, /^[a-f0-9]{24}$/);
+    assert.equal(saved.text, p.text);
+    assert.equal(saved.parentId, p.parentId ? ids.get(p.parentId) : null);
+    assert.deepEqual(
+      saved.sourceIds,
+      (p.sourceIds ?? []).map((id) => sources.get(id)),
+    );
+  }
+});
+
+test("correcting a source preserves citations, rejects duplicates and archives only meaningful changes", async () => {
+  const id = await cite();
+  await addPoints({ ...point, sourceIds: [id] }).expect(201);
+  const other = { ...source, url: "https://example.org/other" };
+  await api
+    .post(path + "/sources")
+    .send(other)
+    .expect(201);
+  await review("Initial review");
+  const endpoint = path + "/sources/" + id;
+  await api.put(endpoint).send(other).expect(409);
+  await api
+    .put(endpoint)
+    .send({ ...source, url: "javascript:alert(1)" })
+    .expect(400);
+  const original = await api.put(endpoint).send(source).expect(200);
+  assert.equal(original.body.conclusion, "Initial review");
+  const corrected = await api
+    .put(endpoint)
+    .send({
+      ...source,
+      title: "Updated findings",
+      url: "https://example.org/v2",
+    })
+    .expect(200);
+  assert.equal(corrected.body.sources[0]._id, id);
+  assert.deepEqual(corrected.body.points[0].sourceIds, [id]);
+  assert.equal(corrected.body.history[0].conclusion, "Initial review");
+  assert.equal(corrected.body.conclusion, "");
+});

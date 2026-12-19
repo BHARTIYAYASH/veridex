@@ -1,3 +1,4 @@
+import { gaps } from "../shared/argument";
 import React, { useEffect, useRef } from "react";
 import { ArrowUpRight, X } from "lucide-react";
 import "./editor.css";
@@ -17,7 +18,7 @@ export default function Editor({
   const details = mode === "Source details";
   const about = mode === "About this example";
   const destructive = mode === "Delete claim" || mode === "Remove source";
-  const evidence = mode === "Add evidence";
+  const evidence = mode === "Add evidence" || mode === "Edit source";
   const edit = mode === "Edit claim";
 
   useEffect(() => {
@@ -65,6 +66,16 @@ export default function Editor({
               {source.publisher || new URL(source.url).hostname}{" "}
               <ArrowUpRight size={16} />
             </a>
+            {claim.points?.some((p) => p.sourceIds.includes(source._id)) && (
+              <div>
+                <h3>Cited by</h3>
+                {claim.points
+                  .filter((p) => p.sourceIds.includes(source._id))
+                  .map((p) => (
+                    <p key={p._id}>{p.text}</p>
+                  ))}
+              </div>
+            )}
           </>
         ) : about ? (
           <>
@@ -83,7 +94,7 @@ export default function Editor({
             <h3>{source?.title ?? claim.title}</h3>
             <p>
               {source
-                ? "This source will be removed from the claim."
+                ? "Removing this source unlinks it from every point. The points and original passages will remain."
                 : "This permanently deletes the claim, all its evidence and any conclusion."}
             </p>
           </>
@@ -93,13 +104,26 @@ export default function Editor({
               Conclusion
               <textarea
                 name="conclusion"
-                defaultValue={claim.conclusion}
+                defaultValue={source?.conclusion ?? claim.conclusion}
                 rows={6}
                 maxLength={1000}
                 required={!claim.conclusion}
                 placeholder="What does the evidence establish?"
               />
             </label>
+            {source && (
+              <p>
+                Draft from {new Date(source.at).toLocaleString()}. Check it
+                against the current evidence before saving.
+              </p>
+            )}
+            {gaps(claim.points)
+              .filter((g) => g.rows.length)
+              .map((g) => (
+                <p key={g.label}>
+                  {g.label} · {g.rows.length}
+                </p>
+              ))}
             {claim.conclusion && (
               <p>Clear your conclusion and save to reopen this review.</p>
             )}
@@ -112,7 +136,7 @@ export default function Editor({
                 name="title"
                 required
                 maxLength={evidence ? 140 : 180}
-                defaultValue={edit ? claim.title : ""}
+                defaultValue={edit ? claim.title : (source?.title ?? "")}
                 placeholder={
                   evidence
                     ? "Article or report title"
@@ -127,6 +151,7 @@ export default function Editor({
                   <input
                     type="url"
                     name="url"
+                    defaultValue={source?.url}
                     required
                     maxLength={1500}
                     placeholder="https://"
@@ -134,7 +159,7 @@ export default function Editor({
                 </label>
                 <label>
                   Relationship
-                  <select name="kind">
+                  <select name="kind" defaultValue={source?.kind}>
                     <option>Supports</option>
                     <option>Challenges</option>
                     <option>Context</option>
@@ -144,6 +169,7 @@ export default function Editor({
                   Notes (optional)
                   <textarea
                     name="note"
+                    defaultValue={source?.note}
                     maxLength={600}
                     rows={3}
                     placeholder="How does this source relate to the claim?"
@@ -156,11 +182,21 @@ export default function Editor({
         {claim?.conclusion &&
           (edit || evidence || mode === "Remove source") && (
             <p>
-              This change will clear the saved conclusion and reopen the review.
+              This change will move the conclusion into History and reopen the
+              review.
             </p>
           )}
         {error && <p role="alert">{error}</p>}
         <div className="editor-foot">
+          {details && !isExample && (
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => open("Edit source", source)}
+            >
+              Edit source
+            </button>
+          )}
           {details && !isExample && (
             <button
               type="button"

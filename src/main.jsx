@@ -26,6 +26,9 @@ import Landscape from "./Landscape";
 import { examples } from "./catalog";
 import { api, status, download } from "./model";
 import Evidence from "./Evidence";
+import { Investigation } from "./Reasoning";
+import PointDialog from "./PointDialog";
+import Passage from "./Passage";
 import Editor from "./Editor";
 
 function Logo() {
@@ -54,7 +57,14 @@ function Library({
   const visible = items.filter(
     (c) =>
       (filter === "All claims" || status(c) === filter) &&
-      c.title.toLowerCase().includes(query.trim().toLowerCase()),
+      [
+        c.title,
+        c.conclusion,
+        ...c.sources.flatMap((s) => [s.title, s.note, s.url]),
+        ...(c.points || []).flatMap((p) => [p.text, p.excerpt]),
+      ].some((value) =>
+        value?.toLowerCase().includes(query.trim().toLowerCase()),
+      ),
   );
   return (
     <>
@@ -76,7 +86,7 @@ function Library({
         <Search />
         <input
           type="search"
-          placeholder="Search claims"
+          placeholder="Search workspace"
           aria-label="Search claims"
           ref={searchRef}
           value={query}
@@ -255,13 +265,15 @@ function Workspace({ claim, isExample, open, copy, busy }) {
           </div>
         </div>
       </section>
-      <Evidence
-        claim={claim}
-        onSelect={(source) => open("Source details", source)}
-        onAdd={() => open("Add evidence")}
-        isExample={isExample}
-        onReview={() => open("Review claim")}
-      />
+      <Investigation {...{ claim, open, isExample, copy }}>
+        <Evidence
+          claim={claim}
+          onSelect={(source) => open("Source details", source)}
+          onAdd={() => open("Add evidence")}
+          isExample={isExample}
+          onReview={() => open("Review claim")}
+        />
+      </Investigation>
     </>
   );
 }
@@ -330,7 +342,7 @@ function App() {
         ...(updated ? [updated] : []),
         ...rows.filter((c) => c._id !== (updated?._id || claim._id)),
       ]);
-      choose(false, updated?._id);
+      if (sample || updated?._id !== claim?._id) choose(false, updated?._id);
       open(null);
       notify(notice);
     } catch (e) {
@@ -341,8 +353,38 @@ function App() {
   }
   function submit(data) {
     switch (modal.mode) {
+      case "Extract points":
+      case "Add point":
+      case "Reply":
+        return save(
+          path + "/points",
+          "POST",
+          { points: Array.isArray(data) ? data : [data] },
+          "Argument map updated",
+        );
+      case "Edit point":
+        return save(
+          path + "/points/" + modal.source._id,
+          "PUT",
+          data,
+          "Point updated",
+        );
+      case "Delete point":
+        return save(
+          path + "/points/" + modal.source._id,
+          "DELETE",
+          undefined,
+          "Point removed",
+        );
       case "New claim":
         return save("", "POST", data, "Claim created");
+      case "Edit source":
+        return save(
+          path + "/sources/" + modal.source._id,
+          "PUT",
+          data,
+          "Source updated",
+        );
       case "Add evidence":
         return save(path + "/sources", "POST", data, "Evidence added");
       case "Delete claim":
@@ -478,12 +520,25 @@ function App() {
           </section>
         )}
       </main>
-      {modal && (
-        <Editor
-          key={modal.mode}
-          {...modal}
-          {...{ claim, busy, submit, error, isExample: sample, open }}
+      {modal?.mode === "Extract points" ? (
+        <Passage
+          claim={claim}
+          create={submit}
+          close={() => open(null)}
+          {...{ busy, error }}
         />
+      ) : ["Add point", "Edit point", "Delete point", "Reply"].includes(
+          modal?.mode,
+        ) ? (
+        <PointDialog {...modal} {...{ claim, busy, submit, error, open }} />
+      ) : (
+        modal && (
+          <Editor
+            key={modal.mode}
+            {...modal}
+            {...{ claim, busy, submit, error, isExample: sample, open }}
+          />
+        )
       )}
       {message && (
         <div role="status" className="toast">

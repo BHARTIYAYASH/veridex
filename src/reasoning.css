@@ -1,0 +1,367 @@
+.views {
+  display: flex;
+  gap: clamp(14px, 2.3vw, 40px);
+  padding: 0 var(--pad);
+  border-bottom: 1px solid var(--line);
+  overflow: auto;
+}
+.views button {
+  flex-shrink: 0;
+  padding: 17px 0 14px;
+  font-size: 14px;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+}
+.views button[aria-pressed="true"],
+.views button:hover {
+  color: var(--pine);
+  border-color: var(--green);
+}
+.views span {
+  background: #e3ebe0;
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-size: 11px;
+}
+.reason-head,
+.node-top,
+.node-tools,
+.reason-head > div,
+.checks > div > div,
+.density {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.reason-head,
+.checks > div > div {
+  justify-content: space-between;
+}
+.reason-head {
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.reason-head button {
+  padding: 0 12px;
+  height: 38px;
+  font-size: 13px;
+}
+.trunk {
+  background: var(--pine);
+  border-radius: 11px;
+  color: var(--paper);
+  padding: 17px 22px;
+}
+.trunk small {
+  display: block;
+  color: var(--lime);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 11px;
+  font-weight: 600;
+}
+.trunk strong {
+  font: 500 21px/1.3 var(--serif);
+  letter-spacing: -0.025em;
+  display: block;
+  margin-top: 3px;
+}
+.tree {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  --step: 21px;
+  position: relative;
+}
+.tree:before,
+.tree li:before {
+  position: absolute;
+  content: "";
+  top: 0;
+  bottom: 0;
+  left: 8px;
+  border-left: 1px solid #b0c9b8;
+}
+.tree {
+  padding-top: 1px;
+}
+.tree li {
+  position: relative;
+  border: 1px solid var(--line);
+  background: #fffefa;
+  margin: 14px 0 0 calc(var(--step) * var(--depth) + 4px);
+  border-radius: 12px;
+  padding: 15px 18px;
+  scroll-margin: 16vh;
+  transition: background 0.2s;
+}
+.tree li:before {
+  left: calc(-1 * var(--step) + 6px);
+  top: -16px;
+  bottom: auto;
+  height: 42px;
+  width: calc(var(--step) - 7px);
+  border-bottom: 1px solid #b0c9b8;
+  border-bottom-left-radius: 8px;
+}
+.tree li.highlight {
+  background: #edf7df;
+  outline: 2px solid var(--green);
+}
+.node-top {
+  font-size: 12px;
+  font-weight: 570;
+  color: var(--muted);
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.node-top b {
+  background: #e1f1e4;
+  color: #24613f;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-weight: 650;
+}
+.node-top b[data-type="Counterclaim"] {
+  background: #ffebe4;
+  color: #95372b;
+}
+.node-top b[data-type="Rebuttal"] {
+  background: #e5eef7;
+  color: #345378;
+}
+.node-top b[data-type="Fallacy"] {
+  background: #faebc9;
+  color: #78521a;
+}
+.node-tools {
+  margin-left: auto;
+  gap: 2px;
+}
+.node-tools button {
+  padding: 6px;
+  gap: 3px;
+  border-radius: 6px;
+}
+.node-tools button:hover {
+  background: #eef2ea;
+  color: var(--pine);
+}
+.node-tools svg,
+.refs svg {
+  width: 15px;
+  height: 15px;
+}
+.tree p {
+  margin-top: 8px;
+  font-weight: 540;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+.tree blockquote {
+  margin: 12px 0;
+  padding-left: 13px;
+  border-left: 2px solid #bdc9b8;
+  color: var(--muted);
+  font: 16px/1.5 var(--serif);
+  white-space: pre-wrap;
+}
+.refs {
+  display: grid;
+  gap: 5px;
+  margin-top: 10px;
+}
+.refs button,
+.refs small {
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-align: left;
+  justify-content: flex-start;
+  color: #286452;
+}
+.refs button:hover {
+  text-decoration: underline;
+}
+.refs small {
+  color: #8b5a22;
+}
+.compact li {
+  padding: 9px 15px;
+}
+.compact p {
+  font-size: 14px;
+  margin-top: 3px;
+}
+.check-rail {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  display: grid;
+  gap: 14px;
+}
+.checks,
+.decision {
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #fffefa;
+  padding: 20px;
+}
+.checks p,
+.density,
+.review-action {
+  font-size: 13px;
+  color: var(--muted);
+}
+.checks p {
+  margin-top: 5px;
+}
+.checks > div {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 12px;
+  font-size: 13.5px;
+}
+.checks button {
+  color: #285d47;
+  background: #ebf1e4;
+  padding: 3px 9px;
+  border-radius: 6px;
+  margin: 9px 6px 0 0;
+}
+.checks button:hover {
+  background: var(--lime);
+}
+.density {
+  cursor: pointer;
+  padding: 0 6px;
+}
+.density input,
+.point-form input {
+  accent-color: var(--green);
+}
+.review-action {
+  justify-content: flex-start;
+  color: var(--pine);
+  font-weight: 620;
+  padding: 8px;
+}
+.journal {
+  padding: 30px var(--pad) 70px;
+  max-width: 985px;
+}
+.journal > p,
+.decision small {
+  color: var(--muted);
+}
+.decision {
+  margin: 16px 0;
+}
+.decision:first-of-type {
+  background: #f0f2e9;
+}
+.decision p {
+  white-space: pre-wrap;
+  margin-top: 8px;
+}
+.decision button {
+  margin-top: 14px;
+}
+.point-form {
+  width: min(565px, calc(100vw - 28px));
+}
+.point-form form,
+.point-form label,
+.point-form fieldset {
+  min-width: 0;
+}
+.point-form select {
+  max-width: 100%;
+}
+.point-form fieldset {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 14px;
+  margin: 0;
+  max-height: 165px;
+  overflow: auto;
+}
+.point-form fieldset label {
+  display: flex;
+  align-items: center;
+  font-weight: 450;
+  padding: 5px;
+}
+.point-form fieldset input {
+  width: auto;
+  flex-shrink: 0;
+}
+@media (max-width: 1010px) {
+  .check-rail {
+    position: static;
+  }
+  .checks {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: 10px;
+  }
+  .checks h3,
+  .checks p {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 650px) {
+  .views {
+    gap: 18px;
+  }
+  .views button {
+    padding: 13px 0;
+    font-size: 13px;
+    gap: 4px;
+  }
+  .views svg {
+    display: none;
+  }
+  .tree {
+    --step: 12px;
+  }
+  .tree li {
+    padding: 12px;
+  }
+  .tree:before {
+    left: 9px;
+  }
+  .node-tools {
+    gap: 0;
+  }
+  .node-tools button {
+    font-size: 0;
+    gap: 0;
+  }
+  .tree p {
+    font-size: 14px;
+  }
+  .checks {
+    display: block;
+  }
+  .trunk strong {
+    font-size: 18px;
+  }
+  .reason-head > div {
+    flex-wrap: wrap;
+  }
+  .reasoning {
+    display: flex;
+    flex-direction: column;
+  }
+  .check-rail {
+    width: 100%;
+  }
+}
+@media (max-width: 370px) {
+  .views {
+    gap: 13px;
+  }
+  .views span {
+    display: none;
+  }
+}

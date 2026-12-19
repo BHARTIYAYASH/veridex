@@ -12,11 +12,17 @@ Start with [the request walkthrough](ARCHITECTURE.md), then follow one click fro
 - [src/Editor.jsx](../src/Editor.jsx) handles dialogs. In App, submit picks a route and method. The save function waits for the server, reconciles the saved record with local state and reports failures.
 - [src/Landscape.jsx](../src/Landscape.jsx) renders the decorative illustration. [src/style.css](../src/style.css) styles the workspace, with [src/map.css](../src/map.css) handling map layout and motion.
 
+- [Reasoning.jsx](../src/Reasoning.jsx) renders the argument tree, checks and review history. [PointDialog.jsx](../src/PointDialog.jsx) collects responses and citations.
+- [Passage.jsx](../src/Passage.jsx) previews text locally. [extract.js](../src/extract.js) splits sentences and suggests editable roles.
+- [shared/argument.js](../shared/argument.js) defines the point types and derives numbered rows and review checks.
+
 ## Server
 
 - [server/start.js](../server/start.js) waits for the database before opening the listener. Shutdown handlers close the server and release database resources.
 - [server/db.js](../server/db.js) exports connect(test). Normal mode uses MONGODB_URI if set, otherwise starts a real local MongoDB process with persistent files. Test mode ignores the configured URI and uses temporary storage. The returned cleanup function disconnects Mongoose and stops any process it started.
-- [server/app.js](../server/app.js) exports the Express app separately from the listener so tests can import it. The evidence schema defines source fields. The Claim model wraps the parent schema and supplies database operations.
+- [server/app.js](../server/app.js) exports the Express app separately from the listener so tests can import it.
+- [claim.js](../server/claim.js) defines the schemas, review archive and ID remapping for example copies.
+- [points.js](../server/points.js) validates relationships and saves point mutations. [validation.js](../server/validation.js) provides shared request checks.
 
 | Server code | Responsibility |
 | --- | --- |
