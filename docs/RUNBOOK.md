@@ -1,9 +1,8 @@
 # Veridex on Windows
 
-Use PowerShell, Node.js 24 and the folder containing package.json. Substitute your clone location if needed.
+Use PowerShell from the folder containing package.json. The tested runtime is Node.js 24 with npm. The repository includes .nvmrc for version managers. On Windows, choose an installed Node 24 release if the version manager does not read this file.
 
 ```powershell
-Set-Location D:\Veridex
 node --version
 npm.cmd ci
 npm.cmd run dev
@@ -12,6 +11,17 @@ npm.cmd run dev
 Wait for the server URL, then open [Veridex](http://127.0.0.1:4178). Keep the terminal open. The first launch downloads MongoDB 7.0.30 to `.cache`. WiredTiger stores local data in `.data`. Keep that directory private and intact.
 
 Press **Ctrl+C** in the server terminal and wait for the prompt before restarting. Use `npm.cmd start` for the existing build. After editing React, stop the server and run `npm.cmd run dev` to rebuild. Repeat `npm.cmd ci` after lockfile changes.
+
+## Prepare for a demo without a network connection
+
+Start the app once while online so the local MongoDB binary downloads. Stop it with Ctrl+C. Run the following commands in the same folder.
+
+```powershell
+npm.cmd run check:ai
+npm.cmd start
+```
+
+The model check downloads pinned MiniLM and MobileBERT weights and compares a statement against sample passages. Keep the .cache folder. Use saved evidence during an offline demo. Find sources still needs internet access.
 
 ## Verify a build
 
