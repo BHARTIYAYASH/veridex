@@ -1,5 +1,5 @@
 import { Worker } from "node:worker_threads";
-import { check } from "./validation.js";
+import { ApiError, check } from "./validation.js";
 export function readWord(bytes) {
   check(
     Buffer.isBuffer(bytes) &&
@@ -14,9 +14,9 @@ export function readWord(bytes) {
     const timeout = setTimeout(() => worker.terminate(), 10000);
     const fail = () =>
       reject(
-        Object.assign(
-          Error("Could not read this Word file. Save as DOCX and try again."),
-          { status: 422 },
+        new ApiError(
+          422,
+          "Could not read this Word file. Save as DOCX and try again.",
         ),
       );
     worker.once("message", (text) => (text ? resolve(text) : fail()));

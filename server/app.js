@@ -6,7 +6,7 @@ import mongoose from "mongoose";
 import { examples } from "../src/catalog.js";
 import { Claim, copyExample } from "./claim.js";
 import { points } from "./points.js";
-import { check, read } from "./validation.js";
+import { ApiError, check, read } from "./validation.js";
 export { Claim };
 export const app = express();
 app.disable("x-powered-by");
@@ -150,6 +150,9 @@ app.use("/api", (req, res) =>
 );
 app.use(express.static("dist"));
 app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  if (err instanceof ApiError)
+    return res.status(err.status).json({ message: err.message });
   if (err.name === "ValidationError")
     return res
       .status(400)
@@ -158,10 +161,10 @@ app.use((err, req, res, next) => {
     return res
       .status(409)
       .json({ message: "Claim changed. Refresh and retry." });
-  if (err.status < 500)
-    return res.status(err.status).json({
-      message: err.type ? "Invalid or oversized request." : err.message,
-    });
+  if (Number.isInteger(err.status) && err.status >= 400 && err.status < 500)
+    return res
+      .status(err.status)
+      .json({ message: "Invalid or oversized request." });
   console.error(err.name);
-  res.status(500).json({ message: "Database operation failed." });
+  res.status(500).json({ message: "An unexpected server error occurred." });
 });

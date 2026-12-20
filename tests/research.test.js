@@ -49,6 +49,18 @@ test("complete provider outage returns an actionable error", async () => {
     { status: 503 },
   );
 });
+test("the research API reports a provider outage without leaking upstream errors", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => {
+    throw new Error("private provider diagnostics");
+  });
+  await request(app)
+    .post("/api/claims/research")
+    .send({ query: "public parks" })
+    .expect(503, {
+      message:
+        "Research services unavailable. Check your connection and try again.",
+    });
+});
 test("validation blocks malformed inputs before search, model or parser execution", async () => {
   const client = request(app);
   await client.post("/api/claims/research").send({ query: " " }).expect(400);
