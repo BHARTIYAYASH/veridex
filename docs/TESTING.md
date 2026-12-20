@@ -43,6 +43,8 @@ Run `npm test` for the database cases and the isolated parser, outline and repor
 
 | Regression | Expected result |
 | --- | --- |
+| A late copy response could close a newer draft | Hold the copy response, type a title in New claim, then release the response. The title stays in the editor and the saved copy appears in the workspace. |
+| A research outage appeared as a database failure | Simulate failures from all three providers. The API returns 503 and a retry message without exposing provider diagnostics. |
 | Fixing a citation used to require deleting it | Edit a source title from a point. Every reference updates without changing the source ID. |
 | Losing the prior decision when new evidence arrives | Remove a source after review. The conclusion moves into History. Use as draft restores it to the editor. |
 | A copied study might refer to the original IDs | Each copy has its own parent and source IDs. |

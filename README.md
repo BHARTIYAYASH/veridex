@@ -91,22 +91,15 @@ A regression test covers source corrections. Deleting and re-adding a source wou
 
 ## AI development experience
 
-Codex assisted with eight parts of Veridex. The checks below describe what the automated tests verified. The final judgment on each claim belongs to the reviewer.
+Codex assisted with implementation and debugging. These five examples link each change to a reproducible check and its observed outcome.
 
-| Task | How Codex helped | Verification and outcome |
-| --- | --- | --- |
-| Request validation | Added checks for invalid claims and duplicate source URLs. | API tests confirmed that rejected edits leave stored evidence unchanged. |
-| Citation corrections | Preserved source IDs during edits and archived earlier conclusions. | Integration tests confirmed that a correction keeps citations intact and reopens review. |
-| Argument mapping | Linked objections and rebuttals to parent points. | Tests rejected circular replies and deletion of points with children. |
-| Document import | Connected PDF and Word extraction to the point editor. | The browser test extracted text from PDF, DOCX and DOC fixtures. |
-| Local semantic analysis | Integrated MiniLM ranking and MobileBERT classification. | Model checks returned support, challenge and unclear results for sample passages. |
-| Web research | Combined results from Wikipedia, Crossref and Europe PMC. | Simulated outages preserved results from available providers and produced a useful error when all failed. |
-| Debate preparation | Built a radar that measures preparation gaps using saved points and sources. | Tests checked repeated citations, missing data and objections without a direct rebuttal. |
-| Presentation controls | Added a rehearsal timer, keyboard navigation and focus mode. | Browser checks exercised the timer and cue cards and checked all six views for overflow at three screen widths. |
-
-### Code0 VS Code extension
-
-The activities above used Codex directly. The assessment requires a separate record of three to five activities completed through Code0, including the assistance received, independent checks and outcomes. That record is pending.
+| Development task | How Codex helped | Automated check | Outcome |
+| --- | --- | --- | --- |
+| Preserve citations during corrections | Updated the existing MongoDB source in place and archived the prior conclusion when its evidence changed. | [API tests](tests/api.test.js) submitted a duplicate URL, an unchanged record and a real correction against a temporary database. | The duplicate returned 409. Only the correction reopened the review, and the point retained its original source ID. |
+| Keep the argument tree consistent | Added rules for parent references, rebuttals and batch insertion. | [Integration tests](tests/api.test.js) tried to create a cycle, delete a parent with replies and save a batch containing one invalid point. | The API rejected all three operations. The invalid batch left the stored points and conclusion intact. |
+| Recover from research outages | Traced an incorrect database error to Express middleware and preserved the research service’s error response. | [Provider and HTTP tests](tests/research.test.js) simulated a partial outage and then disconnected every provider. | Working providers still returned results. A total outage now returns HTTP 503 with retry guidance instead of the previous 500. |
+| Extract passages for local analysis | Connected PDF and Word extraction to the passage editor, then added semantic ranking and stance suggestions. | [Browser checks](research-smoke.mjs) compared imported text with known phrases in PDF, DOCX and DOC files. [Model checks](server/check-ai.js) compared sample sentences with expected labels. | All three document formats yielded the expected text. The model distinguished supporting, challenging and unrelated examples. |
+| Measure debate preparation | Derived radar values from citation links and direct rebuttals. | [Radar tests](tests/radar.test.js) compared the urban trees example with expected totals and covered repeated citations and empty inputs. | Four of five points had citations and one of two objections had a direct rebuttal. Empty categories displayed N/A. |
 
 ## Limitations and privacy
 

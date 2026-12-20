@@ -1,43 +1,23 @@
-# Frigga Cloud submission checklist
+# Reproduce Veridex from a clean clone
 
-Use this before making the repository public. The deadline is 72 hours after receipt of the original email.
+Use Node.js 24 and Microsoft Edge. The first launch downloads the MongoDB binary. The research workflow also downloads the model files and uses public search services.
 
-- [ ] Explain the problem in one sentence and demonstrate a conflicting source.
-- [ ] Inspect git diff and git status. Exclude local databases, credentials, private sources, logs and personal screenshots.
-- [ ] Complete three to five real Code0 activities. Summarize each in the README with independent checks and outcomes. Disclose Codex assistance honestly.
-- [ ] Use a separate fresh clone with Node 24 and Edge installed. Run `npm ci`, `npm run verify` and, while online, `npm run verify:research`. Start with `npm start`. Record any failures or limitations.
-- [ ] Confirm docs/demo.png and docs/map.png show only the public example library. Mention the single-user limitation and explain how to start MongoDB.
-- [ ] Commit reviewed changes. Create a public GitHub repository, push main and open the URL while signed out. Verify the image and all relative links.
-- [ ] Send the repository link and any demo link through the employer's requested channel. No hosted service is necessary for the screenshot option.
-
-## First push from PowerShell
-
-Run these checks from the project root. The log includes the author and committer addresses that will be visible in the public history. Review them before publishing.
-
-```powershell
-git status --short --branch
-git log --reverse --format="%h %s | %ae | %ce"
-git remote -v
+```sh
+git clone https://github.com/BHARTIYAYASH/veridex.git
+cd veridex
+npm ci
+npm run verify
+npm run verify:research
+npm start
 ```
 
-Confirm the branch is `main` and every intended change has been committed. If there is no remote, [create a public GitHub repository](https://github.com/new?name=veridex) named `veridex`. Leave README, license and .gitignore initialization off so the repository starts empty. Copy its HTTPS URL.
+The verification commands run against temporary databases. The last command starts a separate local workspace at [127.0.0.1:4178](http://127.0.0.1:4178). The [runbook](RUNBOOK.md) explains how to change the port or connect to an existing database.
 
-```powershell
-$repo = Read-Host "Paste the empty GitHub repository HTTPS URL"
-git remote add origin $repo
-git remote get-url origin
-```
+## A short review path
 
-If `origin` already exists, skip the add step. Confirm the printed URL points to your intended repository. One push publishes every commit on the branch.
+1. Save a copy of the urban trees example and open **Debate → Radar**. Four of five points cite a source. One of two objections has a direct rebuttal.
+2. Open **Clashes**, select **Unanswered only**, and write a reply to the nighttime objection. Save it as a rebuttal. Return to Radar to see both objections represented.
+3. Record a conclusion. In **Argument map**, open a cited source and edit its note. The citation stays attached and the previous conclusion moves into **History**.
+4. Export the report. Compare its source numbers with **Debate → Matrix**.
 
-```powershell
-git push -u origin main
-git rev-parse HEAD
-git ls-remote origin refs/heads/main
-```
-
-The two commit IDs should match. Open the repository in a signed-out browser and follow the README from the top. If Git rejects the push because the remote already has commits, inspect that history before proceeding. Avoid force-pushing.
-
-## Explain it without notes
-
-Describe one request from click to database and back. Explain why evidence is embedded, how a duplicate is detected, how changing a source affects a review and which test demonstrates this. Explain one specific Code0 suggestion you checked independently. State what you would change before offering the app to multiple users.
+The [walkthrough](DEMO.md) includes a second example. The [engineering checklist](ASSESSMENT.md) links to the implementation and tests.

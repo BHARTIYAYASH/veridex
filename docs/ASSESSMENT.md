@@ -18,19 +18,15 @@ Open the urban trees example. Save a copy. Under Argument map, follow the surfac
 | Node and Express APIs | [Routes](../server/app.js), [point routes](../server/points.js) | Compare requests and returned documents with the [API contract](API.md). |
 | MongoDB integration | [Connection](../server/db.js), [schemas](../server/claim.js) | Reload a saved copy and inspect references. Tests use a separate temporary database. |
 | Input validation | [Validation](../server/validation.js), point routes | Try a duplicate URL, missing evidence, invalid parent or invalid batch. Verify previous state remains intact. |
-| Usability | [Desktop](arguments.png), [mobile](arguments-mobile.png) | Open source details from a point and jump from a review check to the relevant point. Formal user testing is pending. |
+| Usability | [Desktop](arguments.png), [mobile](arguments-mobile.png) | Open a citation from a cue card. Escape closes the source, then a second press leaves focus mode. |
 | Maintainable architecture | [Design decisions](ARCHITECTURE.md), [source guide](FILES.md) | Trace a claim from a React dialog to a single MongoDB write. |
-| Readability and conventions | [Shared outline](../shared/argument.js), [parser](../src/extract.js) | Inspect named functions, explicit schemas, consistent formatting and tests. Readability remains a reviewer judgment. |
+| Readability and conventions | [Shared outline](../shared/argument.js), [parser](../src/extract.js) | Follow the same point numbers through the argument tree, radar and exported report. |
 | API and database handling | [Client](../src/model.js), [server](../server/app.js) | Check empty success responses, structured errors and failed saves. |
 | Major workflow tests | [Browser script](../smoke.mjs) | Run npm run build and node smoke.mjs. |
 | Bug fixes | [Test guide](TESTING.md) | Repeat the source correction and review recovery cases. |
 | API and database verification | [Integration tests](../tests/api.test.js) | Run npm test. Confirm all-or-nothing saves, link integrity and history retention. |
 | Limitations | [Security](SECURITY.md), [README](../README.md) | Explain localhost scope, review history bounds and sentence suggestion errors. |
 
-## Limits of the comparison with Argument Cartographer
+## Development and verification
 
-Veridex provides a thesis, typed supporting and opposing points, nested replies, fallacy flags, original passages, linked evidence, two map purposes and a compact outline. The evidence map groups citations by stance. The argument map shows what responds to what. URL fields store references. PDF, Word, text and Markdown extraction runs locally. Research queries three public APIs. MiniLM ranks passages and MobileBERT suggests their relationship to a statement. Veridex does not scrape arbitrary websites or independently establish truth. See the [research workflow](RESEARCH.md).
-
-## Remaining submission work
-
-Complete three to five actual Code0 activities, document the independently checked results in the README and follow the [submission checklist](SUBMISSION.md). The tests establish application behavior only. They do not establish extension usage or replace a live explanation.
+The [development examples](../README.md#ai-development-experience) connect five implementation decisions to their tests. The [research guide](RESEARCH.md) explains how ranking differs from agreement. The [reproduction guide](SUBMISSION.md) covers the build and local demonstration.

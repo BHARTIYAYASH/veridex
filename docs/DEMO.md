@@ -18,7 +18,7 @@ Use the [Windows runbook](RUNBOOK.md) to launch Veridex. Start in **Example libr
 4. Save a conclusion, then open a cited source and correct its note. Show how the source stays linked and the earlier decision moves to **History**.
 5. Export the report. Walk from an objection to the numbered reference. Explain why the app leaves the final judgment to the reviewer.
 
-## Interview FAQ
+## Design questions
 
 **Why embed sources in a claim?** The workspace reads them together. A single MongoDB document update can change the evidence and clear the conclusion together. Large investigations would need a different storage strategy.
 
@@ -28,4 +28,4 @@ Use the [Windows runbook](RUNBOOK.md) to launch Veridex. Start in **Example libr
 
 **What would change for a public deployment?** Add authentication, enforce ownership on every query, and paginate results. This version is a single-user local workspace.
 
-**How did you verify it?** Run the tests yourself. Explain one API assertion and repeat the duplicate-source check manually. Describe only Code0 tasks you personally performed and verified.
+**What happens if a search service fails?** The other providers can still return results. When every provider fails, the API returns HTTP 503 and a message about retrying the search. The [research tests](../tests/research.test.js) simulate both cases.
