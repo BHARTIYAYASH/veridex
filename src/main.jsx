@@ -289,16 +289,20 @@ function App() {
     [collapsed, collapse] = useState(false),
     [drawer, setDrawer] = useState(false);
   const searchRef = useRef(null);
+  // A slow copy can finish after the user opens another editor or claim.
+  const viewRevision = useRef(0);
   const items = sample ? examples : records || [];
   const claim = items.find((c) => c._id === id) || items[0];
   const path = claim ? "/" + claim._id : "";
   const close = () => setDrawer(false);
   function open(mode, source) {
+    viewRevision.current++;
     setError("");
     close();
     setModal(mode ? { mode, source } : null);
   }
   function choose(isExample, nextId = "") {
+    viewRevision.current++;
     setId(nextId);
     setSample(isExample);
     close();
@@ -334,6 +338,7 @@ function App() {
   }, [message]);
   async function save(url, method, data, notice) {
     if (busy) return;
+    const startedIn = viewRevision.current;
     setBusy(true);
     setError("");
     try {
@@ -342,8 +347,10 @@ function App() {
         ...(updated ? [updated] : []),
         ...rows.filter((c) => c._id !== (updated?._id || claim._id)),
       ]);
-      if (sample || updated?._id !== claim?._id) choose(false, updated?._id);
-      open(null);
+      if (startedIn === viewRevision.current) {
+        if (sample || updated?._id !== claim?._id) choose(false, updated?._id);
+        open(null);
+      }
       notify(notice);
     } catch (e) {
       setError(e.message);

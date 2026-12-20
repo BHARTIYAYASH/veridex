@@ -260,6 +260,33 @@ try {
     .getByRole("button", { name: "Delete claim", exact: true })
     .click();
   await expect(p.getByText(title, { exact: false })).toHaveCount(0);
+
+  // Hold the response until the user has started a different task.
+  await click("Example library");
+  const release = Promise.withResolvers();
+  await p.route(
+    "**/api/claims/examples/sample",
+    async (route) => {
+      const response = await route.fetch();
+      await release.promise;
+      await route.fulfill({ response });
+    },
+    { times: 1 },
+  );
+  await click("Save a copy");
+  const draft = "Keep this unsaved title";
+  try {
+    await click("New claim");
+    await fill("title", draft);
+    await expect(dialog.getByText("Save", { exact: true })).toBeDisabled();
+  } finally {
+    release.resolve();
+  }
+  await expect(p.getByText("Copy saved to your workspace")).toBeVisible();
+  await expect(dialog.locator("[name=title]")).toHaveValue(draft);
+  await click("Cancel");
+  await click("My workspace");
+  await expect(p.locator(".claims .claim")).toHaveCount(2);
   expect(errors).toEqual([]);
   console.log("Browser workflow passed");
 } finally {
